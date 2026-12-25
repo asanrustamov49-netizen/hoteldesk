@@ -4,6 +4,15 @@ const DAY = 86_400_000;
 
 export const getToday = (now = new Date()): string => bishkek.format(now);
 
+const clock = new Intl.DateTimeFormat("ru", {
+  timeZone: "Asia/Bishkek",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** Время в Бишкеке, например «09:05». */
+export const getTime = (now = new Date()): string => clock.format(now);
+
 export const addDays = (date: string, days: number): string =>
   new Date(Date.parse(date) + days * DAY).toISOString().slice(0, 10);
 

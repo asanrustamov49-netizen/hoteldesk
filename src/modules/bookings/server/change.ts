@@ -1,13 +1,13 @@
 import "server-only";
-import type { PoolClient } from "pg";
 import { getToday } from "@/lib/dates";
 import { getPool, withTransaction } from "@/lib/db";
 import { writeAudit } from "@/modules/audit/server/audit";
 import type { Actor } from "@/modules/auth/actor";
 import { addGuest, type GuestInput } from "@/modules/guests/server/guests";
 import { lockRoom } from "@/modules/rooms/server/rooms";
-import { nextStatus, type BookingError, type BookingStatus } from "../statuses";
-import { orRefusal, Refusal } from "./periods";
+import { nextStatus, type BookingError } from "../statuses";
+import { lockBooking, orRefusal, Refusal } from "./refusal";
+import { checkInWith } from "./stay";
 
 export type StayInput = {
   roomId: string;
@@ -36,6 +36,8 @@ export async function createBooking(
     guest: { id: string } | GuestInput;
     comment: string | null;
     key: string;
+    /** Гость уже у стойки: бронь и заселение одним действием. */
+    checkIn?: boolean;
   },
 ): Promise<Result> {
   const { hotelId, userId } = actor;
@@ -71,6 +73,7 @@ export async function createBooking(
           entityId: rows[0].id,
           changes: { from: input.from, to: input.to },
         });
+        if (input.checkIn) await checkInWith(client, actor, rows[0].id);
         return { id: rows[0].id };
       }),
     );
@@ -78,15 +81,6 @@ export async function createBooking(
     if (!(error instanceof Repeated)) throw error;
     return (await findByKey(hotelId, input.key)) ?? { error: "missing" };
   }
-}
-
-async function lockBooking(client: PoolClient, hotelId: string, id: string) {
-  const { rows } = await client.query<{ status: BookingStatus }>(
-    "SELECT status FROM bookings WHERE hotel_id = $1 AND id = $2 FOR UPDATE",
-    [hotelId, id],
-  );
-  if (!rows[0]) throw new Refusal("missing");
-  return rows[0].status;
 }
 
 /** Даты, номер и число гостей до заезда. */
@@ -146,27 +140,45 @@ export async function changeBooking(
   );
 }
 
-export async function cancelBooking(
+/** Отмена или незаезд. Удержание остаётся в счёте вместо проживания. */
+export async function closeBooking(
   actor: Actor,
   id: string,
-  reason: string,
+  move: "cancel" | "noShow",
+  { reason, retention }: { reason: string; retention: string },
+  now = new Date(),
 ): Promise<Result> {
   return orRefusal(() =>
     withTransaction(async (client) => {
       const status = nextStatus(
         await lockBooking(client, actor.hotelId, id),
-        "cancel",
+        move,
       );
       if (!status) throw new Refusal("outdated");
+      const { rows } = await client.query<{ from: string; fits: boolean }>(
+        `SELECT (SELECT min(lower(period)) FROM room_periods
+             WHERE booking_id = $1) AS from, stay >= $2::numeric AS fits
+         FROM booking_bills WHERE booking_id = $1`,
+        [id, retention],
+      );
+      if (!rows[0].fits) throw new Refusal("retention");
+      if (move === "noShow" && rows[0].from >= getToday(now)) {
+        throw new Refusal("notLate");
+      }
       await client.query(
-        "UPDATE bookings SET status = $2, cancel_reason = $3 WHERE id = $1",
-        [id, status, reason],
+        `UPDATE bookings SET status = $2, cancel_reason = $3, retention = $4
+         WHERE id = $1`,
+        [id, status, reason, retention],
       );
       await client.query(
         "UPDATE room_periods SET holds_room = false WHERE booking_id = $1",
         [id],
       );
-      await writeAudit(client, actor, "booking.cancel", { entityId: id, reason });
+      await writeAudit(client, actor, `booking.${move}`, {
+        entityId: id,
+        reason,
+        changes: { retention },
+      });
       return { id };
     }),
   );

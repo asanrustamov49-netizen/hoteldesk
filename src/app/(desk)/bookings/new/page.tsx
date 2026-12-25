@@ -4,7 +4,7 @@ import { TextField } from "@/components/ui/text-field";
 import { addDays, getToday } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/server/current-user";
 import { addBooking } from "@/modules/bookings/actions";
-import { RequestKey } from "@/modules/bookings/components/request-key";
+import { RequestKey } from "@/components/shared/request-key";
 import { RoomChoice } from "@/modules/bookings/components/room-choice";
 import { StaySearch } from "@/modules/bookings/components/stay-search";
 import { uuidSchema } from "@/modules/bookings/schemas";
@@ -46,7 +46,11 @@ export default async function NewBookingPage({
         <div className="panel">
           <ActionForm action={addBooking} submit="Забронировать" className="flex flex-col gap-6">
             <RequestKey />
-            <RoomChoice rooms={rooms} stay={stay} />
+            <RoomChoice
+              rooms={rooms}
+              stay={stay}
+              chosenId={uuidSchema.safeParse(params.room).data}
+            />
             <section className="flex flex-col gap-3">
               <h2 className="text-lg font-semibold">Гость</h2>
               <GuestPicker
@@ -59,6 +63,12 @@ export default async function NewBookingPage({
               autoComplete="off"
               maxLength={500}
             />
+            {stay.from === today && (
+              <label className="flex min-h-11 items-center gap-3">
+                <input type="checkbox" name="checkIn" value="yes" className="size-5 accent-cherry" />
+                Гость уже здесь, заселить сразу
+              </label>
+            )}
           </ActionForm>
         </div>
       ) : (

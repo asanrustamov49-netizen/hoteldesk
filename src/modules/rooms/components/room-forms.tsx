@@ -65,6 +65,7 @@ export function AddTypeForm() {
         defaultValue={2}
       />
       <TextField label="Цена за ночь, сом" name="price" inputMode="decimal" />
+      <TextField label="Описание, необязательно" name="description" maxLength={300} />
     </ActionForm>
   );
 }

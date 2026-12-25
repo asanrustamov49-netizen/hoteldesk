@@ -1,17 +1,25 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatMoney } from "@/lib/format/money";
 import { formatDay, formatNights } from "@/lib/format/stay";
 import type { BookingLine } from "../server/bookings";
 import { StatusBadge } from "./status-badge";
 
-export function BookingList({ bookings }: { bookings: BookingLine[] }) {
+export function BookingList({
+  bookings,
+  action,
+}: {
+  bookings: BookingLine[];
+  /** Главное действие строки. */
+  action?: (line: BookingLine) => ReactNode;
+}) {
   return (
     <ul className="panel divide-y divide-border py-1">
       {bookings.map((line) => (
-        <li key={line.id}>
+        <li key={line.id} className="flex flex-wrap items-center gap-x-4">
           <Link
             href={`/bookings/${line.id}`}
-            className="grid grid-cols-[3rem_1fr_auto] items-center gap-x-4 py-3 hover:text-cherry"
+            className="grid min-w-64 flex-1 grid-cols-[3rem_1fr_auto] items-center gap-x-4 py-3 hover:text-cherry"
           >
             <span className="flex h-11 items-center justify-center overflow-hidden rounded-control bg-canvas font-bold text-foreground">
               {line.room}
@@ -21,6 +29,11 @@ export function BookingList({ bookings }: { bookings: BookingLine[] }) {
               <span className="block text-sm text-muted">
                 {formatDay(line.from)} – {formatDay(line.to)},{" "}
                 {formatNights(line.from, line.to)}
+                {line.status !== "booked" && Number(line.balance) > 0 && (
+                  <span className="font-semibold text-danger">
+                    , долг {formatMoney(line.balance)}
+                  </span>
+                )}
               </span>
             </span>
             <span className="flex flex-col items-end gap-1">
@@ -30,6 +43,7 @@ export function BookingList({ bookings }: { bookings: BookingLine[] }) {
               </span>
             </span>
           </Link>
+          {action && <div className="pb-3 sm:py-3">{action(line)}</div>}
         </li>
       ))}
     </ul>

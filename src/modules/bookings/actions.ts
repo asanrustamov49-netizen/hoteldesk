@@ -10,14 +10,18 @@ import { requireAdmin, requireUser } from "@/modules/auth/server/current-user";
 import { guestSchema, searchTextSchema } from "@/modules/guests/schemas";
 import {
   bookingExtraSchema,
-  cancelSchema,
+  checkOutSchema,
+  closeSchema,
+  extendSchema,
+  nightPriceSchema,
   repairSchema,
   staySchema,
   uuidSchema,
 } from "./schemas";
 import { searchBookings } from "./server/bookings";
-import { cancelBooking, changeBooking, createBooking } from "./server/change";
+import { changeBooking, closeBooking, createBooking } from "./server/change";
 import { endRepair, startRepair } from "./server/periods";
+import { checkIn, checkOut, extendStay, moveGuest, setNightPrice } from "./server/stay";
 import { bookingErrors, statusNames, type BookingError } from "./statuses";
 
 const refreshPages = () => revalidatePath("/", "layout");
@@ -45,7 +49,12 @@ export async function addBooking(form: FormData): Promise<FormResult> {
     guest = input.data;
   }
   return openBooking(
-    await createBooking(actor, { ...stay.data, ...extra.data, guest }),
+    await createBooking(actor, {
+      ...stay.data,
+      ...extra.data,
+      guest,
+      checkIn: fields.checkIn === "yes",
+    }),
   );
 }
 
@@ -57,11 +66,57 @@ export async function editBooking(form: FormData): Promise<FormResult> {
   return openBooking(await changeBooking(actor, id, stay.data));
 }
 
-export async function dropBooking(form: FormData): Promise<FormResult> {
+export async function finishBooking(form: FormData): Promise<FormResult> {
   const actor = toActor(await requireUser());
-  const input = cancelSchema.safeParse(Object.fromEntries(form));
+  const input = closeSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return firstError(input.error);
-  return openBooking(await cancelBooking(actor, input.data.id, input.data.reason));
+  const { id, move, ...details } = input.data;
+  return openBooking(await closeBooking(actor, id, move, details));
+}
+
+/** Из списка «Сегодня» и со страницы брони: остаёмся там же. */
+function stayHere(result: { id: string } | { error: BookingError }): FormResult {
+  if ("error" in result) return { error: bookingErrors[result.error] };
+  refreshPages();
+  return {};
+}
+
+export async function checkInGuest(form: FormData): Promise<FormResult> {
+  const actor = toActor(await requireUser());
+  const id = uuidSchema.parse(form.get("id"));
+  return stayHere(await checkIn(actor, id, form.get("confirmDirty") === "yes"));
+}
+
+export async function checkOutGuest(form: FormData): Promise<FormResult> {
+  const actor = toActor(await requireUser());
+  const input = checkOutSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return firstError(input.error);
+  if (input.data.overstay === "fee" && !input.data.fee) {
+    return { error: "Введите сумму доплаты" };
+  }
+  return stayHere(await checkOut(actor, input.data.id, input.data));
+}
+
+export async function prolongStay(form: FormData): Promise<FormResult> {
+  const actor = toActor(await requireUser());
+  const input = extendSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return firstError(input.error);
+  return openBooking(await extendStay(actor, input.data.id, input.data));
+}
+
+export async function changeRoom(form: FormData): Promise<FormResult> {
+  const actor = toActor(await requireUser());
+  const id = uuidSchema.parse(form.get("id"));
+  const roomId = uuidSchema.safeParse(form.get("roomId"));
+  if (!roomId.success) return { error: "Выберите номер" };
+  return openBooking(await moveGuest(actor, id, roomId.data));
+}
+
+export async function changeNightPrice(form: FormData): Promise<FormResult> {
+  const actor = toActor(await requireAdmin());
+  const input = nightPriceSchema.safeParse(Object.fromEntries(form));
+  if (!input.success) return firstError(input.error);
+  return stayHere(await setNightPrice(actor, input.data.id, input.data));
 }
 
 export async function findBookings(text: string): Promise<SearchItem[]> {

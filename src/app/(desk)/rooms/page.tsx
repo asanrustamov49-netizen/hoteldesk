@@ -34,6 +34,7 @@ export default async function RoomsPage() {
             До {type.capacity === 1 ? "1 гостя" : `${type.capacity} гостей`},{" "}
             {formatMoney(type.price)} за ночь
           </p>
+          {type.description && <p className="max-w-prose">{type.description}</p>}
           {isAdmin && (
             <details>
               <summary className={summary}>Изменить цену</summary>

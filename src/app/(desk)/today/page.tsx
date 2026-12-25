@@ -4,8 +4,9 @@ import { buttonClass } from "@/components/ui/button";
 import { getToday } from "@/lib/dates";
 import { formatToday } from "@/lib/format/date";
 import { requireUser } from "@/modules/auth/server/current-user";
+import { QuickCheckIn, QuickCheckOut } from "@/modules/bookings/components/check-forms";
 import { BookingList } from "@/modules/bookings/components/booking-list";
-import { listDayMoves } from "@/modules/bookings/server/bookings";
+import { listDayMoves, listDebtors } from "@/modules/bookings/server/bookings";
 import { CleanButton } from "@/modules/rooms/components/clean-button";
 import { KeyRack } from "@/modules/rooms/components/key-rack";
 import { listRooms } from "@/modules/rooms/server/rooms";
@@ -14,11 +15,14 @@ export const metadata: Metadata = { title: "Сегодня" };
 
 export default async function TodayPage() {
   const { hotel } = await requireUser();
-  const [rooms, { arrivals, departures }] = await Promise.all([
+  const today = getToday();
+  const [rooms, { arrivals, departures }, debtors] = await Promise.all([
     listRooms(hotel.id),
-    listDayMoves(hotel.id, getToday()),
+    listDayMoves(hotel.id, today),
+    listDebtors(hotel.id),
   ]);
-  const dirty = rooms.filter((room) => !room.isClean);
+  // Пока гость не ушёл, убирать рано.
+  const dirty = rooms.filter((room) => room.state === "dirty");
 
   return (
     <div className="flex flex-col gap-6">
@@ -38,7 +42,10 @@ export default async function TodayPage() {
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Должны заехать: {arrivals.length}</h2>
           {arrivals.length > 0 ? (
-            <BookingList bookings={arrivals} />
+            <BookingList
+              bookings={arrivals}
+              action={(line) => <QuickCheckIn id={line.id} />}
+            />
           ) : (
             <p className="text-muted">Сегодня заездов нет.</p>
           )}
@@ -46,7 +53,10 @@ export default async function TodayPage() {
         <section className="flex flex-col gap-3">
           <h2 className="text-lg font-semibold">Должны выехать: {departures.length}</h2>
           {departures.length > 0 ? (
-            <BookingList bookings={departures} />
+            <BookingList
+              bookings={departures}
+              action={(line) => <QuickCheckOut line={line} today={today} />}
+            />
           ) : (
             <p className="text-muted">Сегодня выездов нет.</p>
           )}
@@ -66,6 +76,12 @@ export default async function TodayPage() {
             <p className="text-muted">Все номера убраны.</p>
           )}
         </section>
+        {debtors.length > 0 && (
+          <section className="flex flex-col gap-3">
+            <h2 className="text-lg font-semibold">С долгом: {debtors.length}</h2>
+            <BookingList bookings={debtors} />
+          </section>
+        )}
       </div>
     </div>
   );

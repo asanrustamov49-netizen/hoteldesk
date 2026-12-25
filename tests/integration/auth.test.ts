@@ -89,7 +89,7 @@ test("ресепшен «Арчи» не открывает «Толкун», ж
     hotels: [{ id: archa }],
   });
   const names = async (hotelId: string) =>
-    (await listAudit(hotelId)).map((line) => line.userName);
+    (await listAudit(hotelId)).lines.map((line) => line.userName);
   expect(await names(archa)).toContain("Нурлан Демо");
   expect(await names(tolkun)).not.toContain("Нурлан Демо");
 });

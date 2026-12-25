@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { countNights, isDate } from "@/lib/dates";
+import { moneySchema, reasonSchema } from "@/lib/money-schema";
 import { statusNames, type BookingStatus } from "./statuses";
 
 export const MAX_NIGHTS = 90;
@@ -50,16 +51,36 @@ export const bookingExtraSchema = z.object({
     .transform((value) => value || null),
 });
 
-const reason = z
-  .string()
-  .trim()
-  .min(1, "Укажите причину")
-  .max(200, "Причина длиннее 200 знаков");
+export const closeSchema = z.object({
+  id: z.uuid(),
+  move: z.enum(["cancel", "noShow"]),
+  reason: reasonSchema,
+  retention: moneySchema,
+});
 
-export const cancelSchema = z.object({ id: z.uuid(), reason });
+export const nightPriceSchema = z.object({
+  id: z.uuid(),
+  price: moneySchema,
+  reason: reasonSchema,
+});
+
+export const extendSchema = z.object({
+  id: z.uuid(),
+  to: dateSchema,
+  roomId: z.uuid("Выберите номер"),
+});
+
+export const checkOutSchema = z.object({
+  id: z.uuid(),
+  overstay: z.enum(["nights", "onTime", "fee"]).optional(),
+  fee: z
+    .union([z.literal("").transform(() => undefined), moneySchema])
+    .optional(),
+  reason: z.string().trim().max(200, "Причина длиннее 200 знаков").optional(),
+});
 
 export const repairSchema = z
-  .object({ ...period, roomId: z.uuid(), reason })
+  .object({ ...period, roomId: z.uuid(), reason: reasonSchema })
   .superRefine(checkPeriod);
 
 const statuses = Object.keys(statusNames) as [BookingStatus, ...BookingStatus[]];

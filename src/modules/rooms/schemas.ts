@@ -1,10 +1,5 @@
 import { z } from "zod";
-
-const priceSchema = z
-  .string()
-  .trim()
-  .regex(/^\d{1,7}([.,]\d{1,2})?$/, "Введите цену числом, например 3200")
-  .transform((value) => value.replace(",", "."));
+import { moneySchema } from "@/lib/money-schema";
 
 export const typeSchema = z.object({
   name: z.string().trim().min(1, "Введите название").max(60, "Слишком длинно"),
@@ -13,10 +8,15 @@ export const typeSchema = z.object({
     .int("Укажите вместимость целым числом")
     .min(1, "Вместимость от 1 до 20")
     .max(20, "Вместимость от 1 до 20"),
-  price: priceSchema,
+  price: moneySchema,
+  description: z
+    .string()
+    .trim()
+    .max(300, "Описание длиннее 300 знаков")
+    .transform((value) => value || null),
 });
 
-export const typePriceSchema = z.object({ typeId: z.uuid(), price: priceSchema });
+export const typePriceSchema = z.object({ typeId: z.uuid(), price: moneySchema });
 
 export const roomSchema = z.object({
   name: z

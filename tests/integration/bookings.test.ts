@@ -4,8 +4,8 @@ import { addDays, getToday } from "@/lib/dates";
 import { getPool } from "@/lib/db";
 import type { Actor } from "@/modules/auth/actor";
 import {
-  cancelBooking,
   changeBooking,
+  closeBooking,
   createBooking,
 } from "@/modules/bookings/server/change";
 import { getBooking, searchBookings } from "@/modules/bookings/server/bookings";
@@ -18,6 +18,8 @@ import { searchGuests } from "@/modules/guests/server/guests";
 import { listRooms, retireRoom, setTypePrice } from "@/modules/rooms/server/rooms";
 
 const db = getPool();
+const cancelBooking = (who: Actor, id: string, reason: string) =>
+  closeBooking(who, id, "cancel", { reason, retention: "0" });
 const day = (offset: number) => addDays(getToday(), offset);
 let actor: Actor;
 let stranger: Actor;
@@ -37,8 +39,8 @@ beforeAll(async () => {
   );
   const user = await db.query("SELECT id FROM users WHERE demo_role = 'admin'");
   const userId = user.rows[0].id;
-  actor = { hotelId: hotels.rows[0].id, userId };
-  stranger = { hotelId: hotels.rows[1].id, userId };
+  actor = { hotelId: hotels.rows[0].id, userId, role: "admin" };
+  stranger = { hotelId: hotels.rows[1].id, userId, role: "admin" };
   const types = await db.query(
     `INSERT INTO room_types (hotel_id, name, capacity, price)
      VALUES ($1, 'Стандарт', 2, 3000), ($1, 'Люкс', 4, 9000) RETURNING id`,

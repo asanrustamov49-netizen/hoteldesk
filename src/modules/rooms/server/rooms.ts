@@ -22,6 +22,7 @@ export type RoomType = {
   name: string;
   capacity: number;
   price: string;
+  description: string | null;
 };
 
 /** Занятость нигде не хранится, а вычисляется по проживаниям и ремонтам. */
@@ -33,6 +34,10 @@ export async function listRooms(hotelId: string): Promise<Room[]> {
            SELECT 1 FROM room_periods p JOIN bookings b ON b.id = p.booking_id
            WHERE p.room_id = r.id AND p.holds_room AND b.status = 'checked_in'
              AND lower(p.period) <= $2::date
+             -- Гость уже перешёл в другой номер.
+             AND NOT EXISTS (
+               SELECT 1 FROM room_periods n WHERE n.booking_id = p.booking_id
+                 AND n.period > p.period AND lower(n.period) <= $2::date)
          ) THEN 'live'
          WHEN EXISTS (
            SELECT 1 FROM room_periods p
@@ -57,7 +62,7 @@ export async function listRooms(hotelId: string): Promise<Room[]> {
 
 export async function listTypes(hotelId: string): Promise<RoomType[]> {
   const { rows } = await getPool().query<RoomType>(
-    `SELECT id, name, capacity, price FROM room_types
+    `SELECT id, name, capacity, price, description FROM room_types
      WHERE hotel_id = $1 ORDER BY price, name`,
     [hotelId],
   );
@@ -108,13 +113,18 @@ export async function setClean(
 /** false — такое название в гостинице уже есть. */
 export async function createType(
   actor: Actor,
-  type: { name: string; capacity: number; price: string },
+  type: {
+    name: string;
+    capacity: number;
+    price: string;
+    description: string | null;
+  },
 ): Promise<boolean> {
   return withTransaction(async (client) => {
     const { rows } = await client.query<{ id: string }>(
-      `INSERT INTO room_types (hotel_id, name, capacity, price)
-       VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING RETURNING id`,
-      [actor.hotelId, type.name, type.capacity, type.price],
+      `INSERT INTO room_types (hotel_id, name, capacity, price, description)
+       VALUES ($1, $2, $3, $4, $5) ON CONFLICT DO NOTHING RETURNING id`,
+      [actor.hotelId, type.name, type.capacity, type.price, type.description],
     );
     if (!rows[0]) return false;
     await writeAudit(client, actor, "type.create", { entityId: rows[0].id });

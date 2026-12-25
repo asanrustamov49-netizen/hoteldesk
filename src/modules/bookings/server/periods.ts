@@ -1,33 +1,11 @@
 import "server-only";
-import { DatabaseError } from "pg";
 import { getToday } from "@/lib/dates";
 import { getPool, withTransaction } from "@/lib/db";
 import { writeAudit } from "@/modules/audit/server/audit";
 import type { Actor } from "@/modules/auth/actor";
 import { lockRoom } from "@/modules/rooms/server/rooms";
 import type { BookingError } from "../statuses";
-
-/** Прерывает транзакцию понятной причиной. */
-export class Refusal extends Error {
-  constructor(readonly code: BookingError) {
-    super(code);
-  }
-}
-
-/** Пересечение дат находит база (23P01), остальное — правила в коде. */
-export async function orRefusal<Result>(
-  work: () => Promise<Result>,
-): Promise<Result | { error: BookingError }> {
-  try {
-    return await work();
-  } catch (error) {
-    if (error instanceof Refusal) return { error: error.code };
-    if (error instanceof DatabaseError && error.code === "23P01") {
-      return { error: "busy" };
-    }
-    throw error;
-  }
-}
+import { orRefusal, Refusal } from "./refusal";
 
 export type FreeRoom = {
   id: string;
@@ -89,10 +67,15 @@ export async function startRepair(
 export async function endRepair(actor: Actor, periodId: string): Promise<void> {
   await withTransaction(async (client) => {
     const { rows } = await client.query<{ roomId: string }>(
-      `UPDATE room_periods SET holds_room = false
+      `UPDATE room_periods SET
+         -- Прошедшие дни ремонта остаются для отчёта по загрузке.
+         holds_room = lower(period) < $3::date,
+         period = CASE WHEN lower(period) < $3::date
+           THEN daterange(lower(period), $3::date) ELSE period END
        WHERE hotel_id = $1 AND id = $2 AND kind = 'repair' AND holds_room
+         AND upper(period) > $3::date
        RETURNING room_id AS "roomId"`,
-      [actor.hotelId, periodId],
+      [actor.hotelId, periodId, getToday()],
     );
     if (rows[0]) {
       await writeAudit(client, actor, "repair.end", { entityId: rows[0].roomId });

@@ -18,7 +18,7 @@ type ActionFormProps = {
   children?: ReactNode;
 };
 
-/** После ошибки введённое остаётся, после успеха форма очищается. */
+/** После ошибки введённое остаётся, после успеха форма начинается заново. */
 export function ActionForm({
   action,
   submit,
@@ -42,11 +42,11 @@ export function ActionForm({
 
   function send(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = event.currentTarget;
+    const form = new FormData(event.currentTarget);
     startTransition(async () => {
-      const next = await action(new FormData(form));
+      const next = await action(form);
       setResult(next);
-      if (!next.error) form.reset();
+      if (!next.error) setVisit((value) => value + 1);
     });
   }
 

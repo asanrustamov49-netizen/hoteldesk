@@ -12,7 +12,7 @@ export async function DeskHeader() {
   const user = await requireUser();
 
   return (
-    <header className="border-b border-border bg-surface">
+    <header className="print:hidden border-b border-border bg-surface">
       <div className="page-width flex flex-wrap items-center gap-x-4 gap-y-2 py-2">
         <Link href="/today" aria-label="HotelDesk, сегодня">
           <Logo compact />

@@ -16,25 +16,32 @@ export type BookingLine = {
   room: string;
   typeName: string;
   price: string;
+  /** Начислено и остаток: больше нуля — долг, меньше — вернуть гостю. */
   total: string;
+  balance: string;
+  isClean: boolean;
   comment: string | null;
   cancelReason: string | null;
 };
 
-// После переселения у брони несколько периодов: даты общие, номер последний.
+// После переселения у брони несколько периодов: даты общие, номер — тот,
+// где гость сейчас: последний из начавшихся.
+const now = `(lower(p.period) <= (now() AT TIME ZONE 'Asia/Bishkek')::date) DESC, p.period`;
 const select = `
   SELECT b.id, b.number, b.guest_id AS "guestId", g.name AS "guestName", g.phone,
     b.guests_count AS people, b.status, b.comment,
-    b.cancel_reason AS "cancelReason", s.*
+    b.cancel_reason AS "cancelReason", s.*,
+    f.charged AS total, f.balance
   FROM bookings b
   JOIN guests g ON g.id = b.guest_id
+  JOIN booking_bills f ON f.booking_id = b.id
   JOIN LATERAL (
     SELECT min(lower(p.period)) AS from, max(upper(p.period)) AS to,
-      sum(p.price * (upper(p.period) - lower(p.period))) AS total,
-      (array_agg(r.id ORDER BY p.period DESC))[1] AS "roomId",
-      (array_agg(r.name ORDER BY p.period DESC))[1] AS room,
-      (array_agg(t.name ORDER BY p.period DESC))[1] AS "typeName",
-      (array_agg(p.price ORDER BY p.period DESC))[1] AS price
+      (array_agg(r.id ORDER BY ${now} DESC))[1] AS "roomId",
+      (array_agg(r.name ORDER BY ${now} DESC))[1] AS room,
+      (array_agg(t.name ORDER BY ${now} DESC))[1] AS "typeName",
+      (array_agg(p.price ORDER BY ${now} DESC))[1] AS price,
+      (array_agg(r.is_clean ORDER BY ${now} DESC))[1] AS "isClean"
     FROM room_periods p
     JOIN rooms r ON r.id = p.room_id JOIN room_types t ON t.id = r.type_id
     WHERE p.booking_id = b.id
@@ -87,6 +94,16 @@ export async function searchBookings(hotelId: string, text: string) {
        OR (length($3) >= 5 AND strpos(g.phone, $3) > 0))
      ORDER BY s.from DESC LIMIT 6`,
     [hotelId, text, digits],
+  );
+  return rows;
+}
+
+/** Живущие и выехавшие гости, которые ещё должны. */
+export async function listDebtors(hotelId: string) {
+  const { rows } = await getPool().query<BookingLine>(
+    `${select} AND b.status IN ('checked_in', 'checked_out') AND f.balance > 0
+     ORDER BY s.to, b.number LIMIT 20`,
+    [hotelId],
   );
   return rows;
 }
