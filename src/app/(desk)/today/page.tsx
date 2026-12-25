@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { PageHead } from "@/components/ui/page-head";
 import { getToday } from "@/lib/dates";
 import { formatToday } from "@/lib/format/date";
 import { requireUser } from "@/modules/auth/server/current-user";
@@ -26,21 +28,19 @@ export default async function TodayPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">{formatToday(new Date())}</h1>
-          <p className="text-muted">
-            {hotel.name}, {hotel.city}
-          </p>
-        </div>
-        <Link href="/bookings/new" className={buttonClass()}>
+      <PageHead
+        title={formatToday(new Date())}
+        hint={`${hotel.name}, ${hotel.city}. Здесь всё, что нужно сделать за день.`}
+      >
+        <Link href="/bookings/new" className={`${buttonClass()} lg:hidden`}>
+          <Icon name="plus" />
           Новая бронь
         </Link>
-      </div>
+      </PageHead>
       <KeyRack rooms={rooms} />
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2">
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Должны заехать: {arrivals.length}</h2>
+          <h2 className="text-xl font-bold">Должны заехать: {arrivals.length}</h2>
           {arrivals.length > 0 ? (
             <BookingList
               bookings={arrivals}
@@ -51,7 +51,7 @@ export default async function TodayPage() {
           )}
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Должны выехать: {departures.length}</h2>
+          <h2 className="text-xl font-bold">Должны выехать: {departures.length}</h2>
           {departures.length > 0 ? (
             <BookingList
               bookings={departures}
@@ -62,7 +62,7 @@ export default async function TodayPage() {
           )}
         </section>
         <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Убрать: {dirty.length}</h2>
+          <h2 className="text-xl font-bold">Убрать: {dirty.length}</h2>
           {dirty.length > 0 ? (
             <ul className="panel divide-y divide-border py-1">
               {dirty.map((room) => (
@@ -78,7 +78,7 @@ export default async function TodayPage() {
         </section>
         {debtors.length > 0 && (
           <section className="flex flex-col gap-3">
-            <h2 className="text-lg font-semibold">С долгом: {debtors.length}</h2>
+            <h2 className="text-xl font-bold">С долгом: {debtors.length}</h2>
             <BookingList bookings={debtors} />
           </section>
         )}

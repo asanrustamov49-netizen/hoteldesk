@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { firstError, type FormResult } from "@/lib/form";
 import { toActor } from "@/modules/auth/actor";
 import { requireAdmin, requireUser } from "@/modules/auth/server/current-user";
@@ -15,11 +15,9 @@ import {
 import { changeService, createService } from "./server/catalog";
 import { addPayment, addService, voidLine } from "./server/lines";
 
-const refreshPages = () => revalidatePath("/", "layout");
-
 function answer({ error }: { error?: BookingError }, done: string): FormResult {
   if (error) return { error: bookingErrors[error] };
-  refreshPages();
+  refresh();
   return { done };
 }
 
@@ -54,7 +52,7 @@ export async function newService(form: FormData): Promise<FormResult> {
   if (!(await createService(actor, input.data))) {
     return { error: "Такая услуга уже есть." };
   }
-  refreshPages();
+  refresh();
   return { done: "Услуга добавлена" };
 }
 
@@ -66,6 +64,6 @@ export async function saveService(form: FormData): Promise<FormResult> {
     ...input.data,
     isActive: input.data.isActive === "yes",
   });
-  refreshPages();
+  refresh();
   return { done: "Сохранено. Старые счета не изменились." };
 }

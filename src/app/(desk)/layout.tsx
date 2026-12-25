@@ -1,20 +1,27 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { DeskHeader } from "@/modules/auth/components/desk-header";
+import { LiveSearch } from "@/components/shared/live-search";
+import { DeskSidebar } from "@/modules/auth/components/desk-sidebar";
+import { findBookings } from "@/modules/bookings/actions";
+import { BookingWindow } from "@/modules/bookings/components/booking-window";
 
 export const metadata: Metadata = { robots: { index: false } };
 
 export default function DeskLayout({ children }: LayoutProps<"/">) {
   return (
-    <>
-      <Suspense fallback={<div className="h-16 border-b border-border bg-surface" />}>
-        <DeskHeader />
+    <BookingWindow>
+      <Suspense
+        fallback={
+          <div className="h-16 border-b border-border bg-surface lg:h-dvh lg:border-r lg:border-b-0" />
+        }
+      >
+        <DeskSidebar
+          search={
+            <LiveSearch label="Имя, телефон или номер брони" search={findBookings} />
+          }
+        />
       </Suspense>
-      <main className="page-width flex-1 pt-6 pb-24 md:pb-10">
-        <Suspense fallback={<p className="text-muted">Загружаем…</p>}>
-          {children}
-        </Suspense>
-      </main>
-    </>
+      <main className="page-width min-w-0 pt-6 pb-28 lg:px-8 lg:pb-10">{children}</main>
+    </BookingWindow>
   );
 }

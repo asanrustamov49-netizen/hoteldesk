@@ -1,7 +1,7 @@
 "use server";
 
 import { ipAddress } from "@vercel/functions";
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
@@ -62,7 +62,7 @@ export async function switchHotel(form: FormData): Promise<void> {
   if (!token) redirect("/login");
   await openHotel(token, hotelIdSchema.parse(form.get("hotelId")));
   // Открытая страница могла показывать данные прошлой гостиницы.
-  revalidatePath("/", "layout");
+  refresh();
   redirect("/today");
 }
 

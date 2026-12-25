@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { PageHead } from "@/components/ui/page-head";
 import { addDays, getToday } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/server/current-user";
 import { BoardDay } from "@/modules/bookings/components/board-day";
@@ -43,19 +45,36 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
     })}`;
   const dayWeek = Math.floor(days.indexOf(day) / 7) * 7;
   const chip =
-    "inline-flex min-h-11 items-center rounded-control px-3 aria-[current]:bg-tint aria-[current]:font-semibold aria-[current]:text-cherry-deep";
+    "inline-flex min-h-11 items-center rounded-full px-4 font-medium hover:bg-tint aria-[current]:bg-cherry aria-[current]:font-semibold aria-[current]:text-white";
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <h1 className="text-3xl font-bold">Шахматка</h1>
-        <nav aria-label="Период" className="flex gap-3 max-sm:order-last max-sm:w-full">
+      <PageHead
+        title="Шахматка"
+        hint={
+          <>
+            <span className="max-md:hidden">
+              Строка — номер, столбец — день. Нажмите на свободную клетку, чтобы создать
+              бронь, или на полосу, чтобы её открыть.
+            </span>
+            <span className="md:hidden">
+              Кто в каком номере в выбранный день. Нажмите на имя, чтобы открыть бронь.
+            </span>
+          </>
+        }
+      >
+        <Link href="/bookings/new" className={`${buttonClass()} lg:hidden`}>
+          <Icon name="plus" />
+          Новая бронь
+        </Link>
+      </PageHead>
+      <nav aria-label="Период" className="flex gap-2">
         <Link
           href={hrefOf({ from: addDays(from, -7) })}
           aria-label="На неделю назад"
           className={buttonClass("outline")}
         >
-          ←
+          <Icon name="back" />
         </Link>
         <Link href={typeId ? `/board?type=${typeId}` : "/board"} className={buttonClass("outline")}>
           Сегодня
@@ -65,13 +84,9 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
           aria-label="На неделю вперёд"
           className={buttonClass("outline")}
         >
-          →
+          <Icon name="next" />
         </Link>
-        </nav>
-        <Link href="/bookings/new" className={`${buttonClass()} ml-auto`}>
-          Новая бронь
-        </Link>
-      </div>
+      </nav>
       <div className="flex flex-wrap items-center justify-between gap-x-6">
         <nav aria-label="Категория" className="flex flex-wrap">
           <Link

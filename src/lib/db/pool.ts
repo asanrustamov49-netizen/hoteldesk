@@ -18,6 +18,10 @@ function createPool(): Pool {
   const pool = new Pool({
     connectionString: DATABASE_URL,
     types: { getTypeParser },
+    keepAlive: true,
+    // Издалека новое подключение к Neon идёт около двух секунд, а запрос — 0,15,
+    // поэтому открытые не закрываем. На Vercel простой короткий, база там рядом.
+    idleTimeoutMillis: process.env.VERCEL ? 5_000 : 300_000,
   });
 
   // Без обработчика обрыв простаивающего подключения завершил бы процесс.
@@ -34,4 +38,12 @@ function createPool(): Pool {
 export function getPool(): Pool {
   globalForDb.dbPool ??= createPool();
   return globalForDb.dbPool;
+}
+
+const READY = 5;
+
+/** Открывает подключения заранее, чтобы их не ждал первый посетитель. */
+export async function warmPool(): Promise<void> {
+  const pool = getPool();
+  await Promise.allSettled(Array.from({ length: READY }, () => pool.query("SELECT 1")));
 }

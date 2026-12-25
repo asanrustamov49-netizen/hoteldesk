@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { ActionForm } from "@/components/shared/action-form";
+import { ModalButton } from "@/components/ui/modal-button";
+import { PageHead } from "@/components/ui/page-head";
 import { TextField } from "@/components/ui/text-field";
 import { formatMoney } from "@/lib/format/money";
 import { requireUser } from "@/modules/auth/server/current-user";
@@ -15,13 +17,24 @@ export default async function ServicesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Услуги</h1>
-      <div className="grid items-start gap-6 lg:grid-cols-[3fr_2fr]">
+      <PageHead
+        title="Услуги"
+        hint="Завтрак, прачечная, трансфер. В счёт гостя услуга добавляется на странице брони."
+      >
+        {isAdmin && (
+          <ModalButton label="Новая услуга" icon="plus" look="main">
+            <ActionForm action={newService} submit="Добавить услугу">
+              <TextField label="Название" name="name" maxLength={60} />
+              <TextField label="Цена, сом" name="price" inputMode="decimal" />
+            </ActionForm>
+          </ModalButton>
+        )}
+      </PageHead>
         {services.length > 0 ? (
           <ul className="panel divide-y divide-border py-1">
             {services.map((service) => (
-              <li key={service.id} className="py-3">
-                <p className="flex justify-between gap-4">
+              <li key={service.id} className="flex flex-wrap items-center gap-x-6 gap-y-2 py-3">
+                <p className="flex flex-1 justify-between gap-4">
                   <span className="font-semibold">
                     {service.name}
                     {!service.isActive && (
@@ -33,11 +46,13 @@ export default async function ServicesPage() {
                   </span>
                 </p>
                 {isAdmin && (
-                  <details>
-                    <summary className="min-h-11 cursor-pointer content-center text-muted">
-                      Изменить
-                    </summary>
-                    <ActionForm action={saveService} submit="Сохранить" look="outline">
+                  <ModalButton
+                    label="Изменить"
+                    ariaLabel={`Изменить: ${service.name}`}
+                    title={service.name}
+                    hint="Старые счета не изменятся."
+                  >
+                    <ActionForm action={saveService} submit="Сохранить">
                       <input type="hidden" name="id" value={service.id} />
                       <TextField
                         label="Цена, сом"
@@ -45,18 +60,17 @@ export default async function ServicesPage() {
                         inputMode="decimal"
                         defaultValue={Number(service.price)}
                       />
-                      <label className="flex min-h-11 items-center gap-3">
+                      <label className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">
+                        Доступна гостям
                         <input
                           type="checkbox"
                           name="isActive"
                           value="yes"
                           defaultChecked={service.isActive}
-                          className="size-5 accent-cherry"
                         />
-                        Доступна гостям
                       </label>
                     </ActionForm>
-                  </details>
+                  </ModalButton>
                 )}
               </li>
             ))}
@@ -64,16 +78,6 @@ export default async function ServicesPage() {
         ) : (
           <p className="text-muted">Услуг пока нет. Их добавляет администратор.</p>
         )}
-        {isAdmin && (
-          <section className="panel flex flex-col gap-4">
-            <h2 className="text-lg font-semibold">Новая услуга</h2>
-            <ActionForm action={newService} submit="Добавить услугу" look="outline">
-              <TextField label="Название" name="name" maxLength={60} />
-              <TextField label="Цена, сом" name="price" inputMode="decimal" />
-            </ActionForm>
-          </section>
-        )}
-      </div>
     </div>
   );
 }

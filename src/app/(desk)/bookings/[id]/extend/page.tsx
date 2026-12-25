@@ -3,8 +3,7 @@ import Form from "next/form";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ActionForm } from "@/components/shared/action-form";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { DateField } from "@/components/ui/date-field";
 import { addDays, getToday } from "@/lib/dates";
 import { formatDay } from "@/lib/format/stay";
 import { requireUser } from "@/modules/auth/server/current-user";
@@ -62,18 +61,19 @@ export default async function ExtendPage({
       </div>
       <Form
         action={`/bookings/${id}/extend`}
-        className="panel flex flex-wrap items-end gap-4"
+        key={stay.to}
+        replace
+        scroll={false}
+        className="panel max-w-sm"
       >
-        <TextField
+        <DateField
           label="Новая дата выезда"
           name="to"
-          type="date"
           min={first}
           defaultValue={stay.to}
           error={error}
-          required
+          auto
         />
-        <Button look="outline">Показать номера</Button>
       </Form>
       {!canStay && (
         <p>Номер {last.room} на эти ночи занят. Гость может перейти в другой.</p>

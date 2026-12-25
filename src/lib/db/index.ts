@@ -1,2 +1,2 @@
-export { getPool } from "./pool";
+export { getPool, warmPool } from "./pool";
 export { withTransaction } from "./transaction";

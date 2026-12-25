@@ -14,9 +14,9 @@ export const barNames: Record<BoardBar["status"], string> = {
 };
 
 export const barLooks: Record<BoardBar["status"], string> = {
-  booked: "bg-tint text-cherry-deep ring-[1.5px] ring-inset ring-cherry",
-  checked_in: "bg-brass text-foreground",
-  checked_out: "bg-[#e3e3e8] text-muted",
+  booked: "bg-cherry text-white hover:bg-cherry-deep",
+  checked_in: "bg-brass text-foreground hover:bg-brass-deep",
+  checked_out: "bg-[#d3cbcf] text-foreground",
   repair:
     "bg-[repeating-linear-gradient(45deg,#e6dfe2_0_6px,#f7f4f5_6px_12px)] text-muted ring-1 ring-inset ring-[#b9adb2]",
   cancelled: "",

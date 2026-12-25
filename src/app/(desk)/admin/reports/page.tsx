@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Form from "next/form";
-import { Button } from "@/components/ui/button";
-import { TextField } from "@/components/ui/text-field";
+import { DateField } from "@/components/ui/date-field";
+import { PageHead } from "@/components/ui/page-head";
 import { addDays, countNights, getToday } from "@/lib/dates";
 import { formatMoney } from "@/lib/format/money";
 import { formatDay } from "@/lib/format/stay";
@@ -32,12 +32,11 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
   const cell = "py-2.5 pl-4 text-right tabular-nums";
 
   return (
-    <>
-      <h1 className="text-3xl font-bold">Отчёты</h1>
-      <Form action="/admin/reports" className="flex flex-wrap items-end gap-4">
-        <TextField label="С" name="from" type="date" defaultValue={from} required />
-        <TextField label="По" name="to" type="date" defaultValue={to} required />
-        <Button look="outline">Показать</Button>
+    <div className="flex flex-col gap-6">
+      <PageHead title="Отчёты" hint="Загрузка номеров и деньги за выбранный период." />
+      <Form action="/admin/reports" key={`${from}${to}`} className="grid max-w-md grid-cols-2 gap-4">
+        <DateField label="С какого дня" name="from" defaultValue={from} auto />
+        <DateField label="По какой день" name="to" defaultValue={to} auto />
       </Form>
       {!report ? (
         <p role="alert" className="text-danger">
@@ -104,6 +103,6 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
           </section>
         </>
       )}
-    </>
+    </div>
   );
 }

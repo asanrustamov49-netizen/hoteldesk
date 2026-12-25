@@ -1,11 +1,11 @@
 import { statusNames, type BookingStatus } from "../statuses";
 
 const looks: Record<BookingStatus, string> = {
-  booked: "bg-tint text-cherry-deep",
+  booked: "bg-cherry text-white",
   checked_in: "bg-brass text-foreground",
-  checked_out: "bg-canvas text-muted",
-  cancelled: "bg-canvas text-muted",
-  no_show: "bg-canvas text-muted",
+  checked_out: "bg-[#dcd6d9] text-foreground",
+  cancelled: "text-muted ring-1 ring-inset ring-border-strong",
+  no_show: "text-danger ring-1 ring-inset ring-danger",
 };
 
 export function StatusBadge({ status }: { status: BookingStatus }) {

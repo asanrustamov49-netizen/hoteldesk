@@ -1,36 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClass } from "@/components/ui/button";
+import { Icon } from "@/components/ui/icon";
+import { PageHead } from "@/components/ui/page-head";
+import { logout } from "@/modules/auth/actions";
+import { roleNames } from "@/modules/auth/roles";
+import { sectionsFor } from "@/modules/auth/sections";
 import { requireUser } from "@/modules/auth/server/current-user";
 
 export const metadata: Metadata = { title: "Ещё" };
 
-const links = [
-  { href: "/rooms", name: "Номера" },
-  { href: "/services", name: "Услуги" },
-];
-const adminLinks = [
-  { href: "/admin/reports", name: "Отчёты" },
-  { href: "/admin/staff", name: "Сотрудники" },
-  { href: "/admin/settings", name: "Настройки" },
-  { href: "/admin/journal", name: "Журнал" },
-];
-
 /** Редкие разделы, которым не хватило места в меню телефона. */
 export default async function MorePage() {
-  const { role } = await requireUser();
+  const { name, role } = await requireUser();
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Ещё</h1>
-      <ul className="panel divide-y divide-border py-1">
-        {(role === "admin" ? [...links, ...adminLinks] : links).map(({ href, name }) => (
-          <li key={href}>
-            <Link href={href} className="flex min-h-14 items-center font-medium">
-              {name}
-            </Link>
-          </li>
+      <PageHead title="Ещё" hint={`${name}, ${roleNames[role].toLowerCase()}`} />
+      {sectionsFor(role)
+        .slice(1)
+        .map((group) => (
+          <section key={group.name} className="flex flex-col gap-2">
+            <h2 className="text-lg font-semibold">{group.name}</h2>
+            <ul className="panel divide-y divide-border py-1">
+              {group.links.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="flex min-h-14 items-center gap-3 font-medium">
+                    <Icon name={link.icon} className="size-6 text-cherry" />
+                    <span className="flex-1">{link.name}</span>
+                    <Icon name="next" className="size-5 text-muted" />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
-      </ul>
+      <form action={logout}>
+        <button className={buttonClass("outline")}>
+          <Icon name="exit" />
+          Выйти
+        </button>
+      </form>
     </div>
   );
 }

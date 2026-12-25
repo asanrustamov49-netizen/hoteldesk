@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { firstError, type FormResult } from "@/lib/form";
 import { toActor } from "@/modules/auth/actor";
@@ -30,8 +30,9 @@ const readRoles = (form: FormData): Roles =>
 
 function answer(result: { password: string } | { error?: StaffError }): FormResult {
   if ("error" in result && result.error) return { error: staffErrors[result.error] };
-  revalidatePath("/", "layout");
+  refresh();
   return {
+    keep: "password" in result,
     done:
       "password" in result
         ? `Пароль: ${result.password}. Запишите его: второй раз он не покажется.`

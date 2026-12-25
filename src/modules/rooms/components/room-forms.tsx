@@ -1,4 +1,6 @@
 import { ActionForm } from "@/components/shared/action-form";
+import { SelectField } from "@/components/ui/select-field";
+import { Stepper } from "@/components/ui/stepper";
 import { TextField } from "@/components/ui/text-field";
 import { addRoom, addType, changePrice, removeRoom } from "../actions";
 import type { RoomType } from "../server/rooms";
@@ -8,7 +10,7 @@ export function PriceForm({ type }: { type: RoomType }) {
     <ActionForm
       action={changePrice}
       submit="Сохранить цену"
-      look="outline"
+     
       className="flex flex-wrap items-end gap-3"
     >
       <input type="hidden" name="typeId" value={type.id} />
@@ -24,7 +26,7 @@ export function PriceForm({ type }: { type: RoomType }) {
 
 export function RemoveRoomForm({ roomId }: { roomId: string }) {
   return (
-    <ActionForm action={removeRoom} submit="Вывести из работы" look="outline">
+    <ActionForm action={removeRoom} submit="Удалить номер" look="outline">
       <input type="hidden" name="roomId" value={roomId} />
       <p className="max-w-prose text-muted">
         Номер исчезнет из списков, прошлые брони останутся.
@@ -35,18 +37,13 @@ export function RemoveRoomForm({ roomId }: { roomId: string }) {
 
 export function AddRoomForm({ types }: { types: RoomType[] }) {
   return (
-    <ActionForm action={addRoom} submit="Добавить номер" look="outline">
-      <TextField label="Обозначение" name="name" maxLength={20} />
-      <label className="flex flex-col gap-1.5 font-medium">
-        Категория
-        <select name="typeId" className="field font-normal">
-          {types.map((type) => (
-            <option key={type.id} value={type.id}>
-              {type.name}
-            </option>
-          ))}
-        </select>
-      </label>
+    <ActionForm action={addRoom} submit="Добавить номер">
+      <TextField label="Номер на двери" name="name" maxLength={20} />
+      <SelectField
+        label="Категория"
+        name="typeId"
+        options={types.map(({ id, name }) => [id, name] as const)}
+      />
       <TextField label="Этаж, необязательно" name="floor" inputMode="numeric" />
     </ActionForm>
   );
@@ -54,13 +51,11 @@ export function AddRoomForm({ types }: { types: RoomType[] }) {
 
 export function AddTypeForm() {
   return (
-    <ActionForm action={addType} submit="Добавить категорию" look="outline">
+    <ActionForm action={addType} submit="Добавить категорию">
       <TextField label="Название" name="name" maxLength={60} />
-      <TextField
+      <Stepper
         label="Сколько гостей помещается"
         name="capacity"
-        type="number"
-        min={1}
         max={20}
         defaultValue={2}
       />

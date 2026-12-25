@@ -7,9 +7,10 @@ export default defineConfig({
   testDir: "tests/e2e",
   fullyParallel: true,
   workers: 4,
-  // До удалённой базы каждый запрос идёт до 350 мс.
-  timeout: 120_000,
-  expect: { timeout: 15_000 },
+  // До удалённой базы запрос обычно идёт до 350 мс, но при потерях в сети
+  // отдельный ответ задерживался на 10 секунд.
+  timeout: 180_000,
+  expect: { timeout: 30_000 },
   reporter: "list",
   use: {
     ...devices["Desktop Chrome"],

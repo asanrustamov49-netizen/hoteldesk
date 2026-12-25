@@ -44,6 +44,7 @@ With `DEMO_LOGIN=true` the home page has two buttons that need no password:
 - **Hotels are isolated on the server.** Every read and every action starts with a session check, and the hotel comes from it, never from the browser. See [`src/modules/auth`](src/modules/auth).
 - **Every change is a transaction with a journal entry.** A repeated request does not create a second booking or payment.
 - **SQL without an ORM.** Versioned migrations, parameterized queries, money as `NUMERIC`, stay dates as plain days in the Bishkek time zone.
+- **Nothing is more than three clicks away.** Every section is in the sidebar, a new booking and search open over any page, and forms live in native `<dialog>` windows. The calendar, selects and switches are custom, keyboard-friendly and add no dependencies.
 - **Tested the way it is used.** Integration tests on a real PostgreSQL with parallel bookings, and Playwright for the whole stay and accessibility on a computer and a phone.
 
 ## Structure

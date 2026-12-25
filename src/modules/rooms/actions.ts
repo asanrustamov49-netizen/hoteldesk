@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { firstError, type FormResult } from "@/lib/form";
 import { toActor } from "@/modules/auth/actor";
 import { requireAdmin, requireUser } from "@/modules/auth/server/current-user";
@@ -18,13 +18,11 @@ import {
   setTypePrice,
 } from "./server/rooms";
 
-const refreshPages = () => revalidatePath("/", "layout");
-
 export async function markClean(form: FormData): Promise<void> {
   const actor = toActor(await requireUser());
   const roomId = roomIdSchema.parse(form.get("roomId"));
   await setClean(actor, roomId, form.get("clean") === "yes");
-  refreshPages();
+  refresh();
 }
 
 export async function addType(form: FormData): Promise<FormResult> {
@@ -34,7 +32,7 @@ export async function addType(form: FormData): Promise<FormResult> {
   if (!(await createType(actor, input.data))) {
     return { error: "Такая категория уже есть." };
   }
-  refreshPages();
+  refresh();
   return { done: "Категория добавлена" };
 }
 
@@ -43,7 +41,7 @@ export async function changePrice(form: FormData): Promise<FormResult> {
   const input = typePriceSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return firstError(input.error);
   await setTypePrice(actor, input.data.typeId, input.data.price);
-  refreshPages();
+  refresh();
   return { done: "Цена сохранена. Старые брони не изменились." };
 }
 
@@ -54,7 +52,7 @@ export async function addRoom(form: FormData): Promise<FormResult> {
   if (!(await createRoom(actor, input.data))) {
     return { error: "Номер с таким обозначением уже есть или был раньше." };
   }
-  refreshPages();
+  refresh();
   return { done: "Номер добавлен" };
 }
 
@@ -64,6 +62,6 @@ export async function removeRoom(form: FormData): Promise<FormResult> {
   if (!removed) {
     return { error: "В номере живут, идёт ремонт или есть будущие брони." };
   }
-  refreshPages();
+  refresh();
   return {};
 }

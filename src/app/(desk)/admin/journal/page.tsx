@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Pager } from "@/components/shared/pager";
+import { PageHead } from "@/components/ui/page-head";
 import { formatMoment } from "@/lib/format/date";
 import { auditNames } from "@/modules/audit/actions-list";
 import { Changes } from "@/modules/audit/components/changes";
@@ -16,7 +17,7 @@ export default async function JournalPage({ searchParams }: PageProps<"/admin/jo
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Журнал</h1>
+      <PageHead title="Журнал" hint="Кто и когда что изменил. Записи нельзя удалить." />
       {lines.length === 0 ? (
         <p className="text-muted">Здесь действий ещё не было.</p>
       ) : (

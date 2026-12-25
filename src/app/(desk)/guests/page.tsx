@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { LiveSearch } from "@/components/shared/live-search";
 import { Pager } from "@/components/shared/pager";
+import { PageHead } from "@/components/ui/page-head";
 import { formatStays } from "@/lib/format/stay";
 import { requireUser } from "@/modules/auth/server/current-user";
 import { listSchema } from "@/modules/bookings/schemas";
@@ -17,7 +18,10 @@ export default async function GuestsPage({ searchParams }: PageProps<"/guests">)
 
   return (
     <div className="flex flex-col gap-6">
-      <h1 className="text-3xl font-bold">Гости</h1>
+      <PageHead
+        title="Гости"
+        hint="Все, кто бронировал. Новый гость добавляется вместе с бронью."
+      />
       <LiveSearch label="Найти по имени или телефону" search={findGuestLinks} />
       {guests.length > 0 ? (
         <ul className="panel divide-y divide-border py-1">

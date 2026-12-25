@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { ActionForm } from "@/components/shared/action-form";
 import { RequestKey } from "@/components/shared/request-key";
-
+import { buttonClass } from "@/components/ui/button";
+import { ModalButton } from "@/components/ui/modal-button";
+import { SelectField } from "@/components/ui/select-field";
+import { Stepper } from "@/components/ui/stepper";
 import { TextField } from "@/components/ui/text-field";
 import { formatMoney } from "@/lib/format/money";
 import type { Nights } from "@/modules/bookings/nights";
@@ -26,7 +29,6 @@ function PaymentForm({
     <ActionForm
       action={putPayment}
       submit={isPayment ? "Принять оплату" : "Вернуть деньги"}
-      look={isPayment ? "main" : "outline"}
     >
       <input type="hidden" name="bookingId" value={bookingId} />
       <input type="hidden" name="kind" value={kind} />
@@ -41,22 +43,11 @@ function PaymentForm({
           autoComplete="off"
           defaultValue={amount > 0 ? amount : ""}
         />
-        <label className="flex flex-col gap-1.5 font-medium">
-          Способ
-          <select name="method" className="field w-full font-normal">
-            {Object.entries(methodNames).map(([value, name]) => (
-              <option key={value} value={value}>
-                {name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <SelectField label="Способ" name="method" options={Object.entries(methodNames)} />
       </div>
     </ActionForm>
   );
 }
-
-const summary = "min-h-11 cursor-pointer content-center";
 
 export function BillPanel({
   bookingId,
@@ -83,9 +74,9 @@ export function BillPanel({
         <h2 className="text-lg font-semibold">Счёт</h2>
         <Link
           href={`/bookings/${bookingId}/invoice`}
-          className="inline-flex min-h-11 items-center underline"
+          className={buttonClass("outline")}
         >
-          Печать
+          Печать счёта
         </Link>
       </div>
       <BillTable
@@ -94,65 +85,59 @@ export function BillPanel({
         isClosed={status === "cancelled" || status === "no_show"}
         extra={(what, lineId) =>
           isAdmin && (
-            <details className="text-sm">
-              <summary className="min-h-8 cursor-pointer content-center text-muted">
-                Ошибка в строке
-              </summary>
-              <div className="py-2">
-                <ActionForm action={cancelLine} submit="Аннулировать" look="outline">
-                  <input type="hidden" name="bookingId" value={bookingId} />
-                  <input type="hidden" name="lineId" value={lineId} />
-                  <input type="hidden" name="what" value={what} />
-                  <TextField label="Причина" name="reason" maxLength={200} />
-                </ActionForm>
-              </div>
-            </details>
+            <ModalButton
+              label="Отменить строку"
+              title="Отменить строку счёта"
+              hint="Строка останется видна зачёркнутой, но в сумму не войдёт."
+              look="quiet"
+              className="mt-1 min-h-9! px-3! text-sm"
+            >
+              <ActionForm action={cancelLine} submit="Отменить строку">
+                <input type="hidden" name="bookingId" value={bookingId} />
+                <input type="hidden" name="lineId" value={lineId} />
+                <input type="hidden" name="what" value={what} />
+                <TextField label="Причина" name="reason" maxLength={200} />
+              </ActionForm>
+            </ModalButton>
           )
         }
       />
-      {(balance > 0 || canAdd) && (
-        <PaymentForm bookingId={bookingId} kind="payment" amount={balance} />
-      )}
-      {Number(bill.paid) > 0 && (
-        <details open={balance < 0}>
-          <summary className={summary}>Вернуть деньги гостю</summary>
-          <div className="pt-2">
-            <PaymentForm bookingId={bookingId} kind="refund" amount={-balance} />
-          </div>
-        </details>
-      )}
-      {canAdd && offered.length > 0 && (
-        <details>
-          <summary className={summary}>Добавить услугу</summary>
-          <div className="pt-2">
-            <ActionForm action={putService} submit="Добавить в счёт" look="outline">
+      <div className="flex flex-wrap gap-3">
+        {(balance > 0 || canAdd) && (
+          <ModalButton
+            label="Принять оплату"
+            look="main"
+            hint={balance > 0 ? `Осталось оплатить ${formatMoney(balance)}.` : undefined}
+          >
+            <PaymentForm bookingId={bookingId} kind="payment" amount={balance} />
+          </ModalButton>
+        )}
+        {canAdd && offered.length > 0 && (
+          <ModalButton label="Добавить услугу">
+            <ActionForm action={putService} submit="Добавить в счёт">
               <input type="hidden" name="bookingId" value={bookingId} />
               <RequestKey />
-              <div className="grid grid-cols-[1fr_6rem] gap-4">
-                <label className="flex min-w-0 flex-col gap-1.5 font-medium">
-                  Услуга
-                  <select name="serviceId" className="field w-full font-normal">
-                    {offered.map((service) => (
-                      <option key={service.id} value={service.id}>
-                        {service.name}, {formatMoney(service.price)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <TextField
-                  label="Сколько"
-                  name="quantity"
-                  type="number"
-                  min={1}
-                  max={99}
-                  defaultValue={1}
-                />
-              </div>
+              <SelectField
+                label="Услуга"
+                name="serviceId"
+                options={offered.map(
+                  ({ id, name, price }) => [id, `${name}, ${formatMoney(price)}`] as const,
+                )}
+              />
+              <Stepper label="Сколько" name="quantity" max={99} />
             </ActionForm>
-          </div>
-        </details>
-      )}
+          </ModalButton>
+        )}
+        {Number(bill.paid) > 0 && (
+          <ModalButton
+            label="Вернуть деньги"
+            title="Вернуть деньги гостю"
+            look={balance < 0 ? "main" : "outline"}
+          >
+            <PaymentForm bookingId={bookingId} kind="refund" amount={-balance} />
+          </ModalButton>
+        )}
+      </div>
     </section>
   );
 }
-

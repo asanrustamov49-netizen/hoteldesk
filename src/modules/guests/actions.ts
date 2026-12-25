@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import type { SearchItem } from "@/components/shared/live-search";
 import { firstError, type FormResult } from "@/lib/form";
@@ -27,6 +27,6 @@ export async function saveGuest(form: FormData): Promise<FormResult> {
   const input = guestCardSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return firstError(input.error);
   await updateGuest(actor, z.uuid().parse(form.get("id")), input.data);
-  revalidatePath("/", "layout");
+  refresh();
   return { done: "Сохранено" };
 }

@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { z } from "zod";
 import { firstError, type FormResult } from "@/lib/form";
 import { normalizePhone } from "@/lib/format/phone";
@@ -30,6 +30,6 @@ export async function saveSettings(form: FormData): Promise<FormResult> {
   const input = schema.safeParse(Object.fromEntries(form));
   if (!input.success) return firstError(input.error);
   await saveHotel(actor, input.data);
-  revalidatePath("/", "layout");
+  refresh();
   return { done: "Настройки сохранены" };
 }

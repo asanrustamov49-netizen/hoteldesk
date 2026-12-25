@@ -2,42 +2,58 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Icon } from "@/components/ui/icon";
+import { sections, sectionsFor } from "../sections";
+import type { Role } from "../server/sessions";
 
-const sections = [
-  { href: "/today", name: "Сегодня" },
-  { href: "/board", name: "Шахматка" },
-  { href: "/bookings", name: "Брони" },
-  { href: "/guests", name: "Гости" },
-];
-const rare = [
-  { href: "/rooms", name: "Номера" },
-  { href: "/services", name: "Услуги" },
-];
-const admin = { href: "/admin", name: "Управление" };
+export function SideNav({ role }: { role: Role }) {
+  const path = usePathname();
+
+  return (
+    <nav aria-label="Разделы" className="flex flex-col gap-3">
+      {sectionsFor(role).map((group) => (
+        <div key={group.name}>
+          <p className="px-3 pb-1 text-sm font-semibold text-muted">{group.name}</p>
+          <ul className="flex flex-col gap-0.5">
+            {group.links.map(({ href, name, icon }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={path.startsWith(href) ? "page" : undefined}
+                  className="flex min-h-10 items-center gap-3 rounded-xl px-3 font-medium hover:bg-tint aria-[current]:bg-cherry aria-[current]:font-semibold aria-[current]:text-white [&>svg]:text-cherry aria-[current]:[&>svg]:text-white"
+                >
+                  <Icon name={icon} />
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
 
 /** На телефоне меню внизу экрана, под большим пальцем. */
-export function DeskNav({ isAdmin }: { isAdmin: boolean }) {
+export function TabBar() {
   const path = usePathname();
-  const wide = isAdmin ? [...rare, admin] : rare;
-  const isRare = wide.some(({ href }) => path.startsWith(href));
-  const links = [
-    ...sections.map((link) => ({ ...link, at: "" })),
-    ...wide.map((link) => ({ ...link, at: "max-md:hidden" })),
-    { href: "/more", name: "Ещё", at: "md:hidden" },
-  ];
+  const daily = sections[0].links;
+  const isDaily = daily.some(({ href }) => path.startsWith(href));
+  const links = [...daily, { href: "/more", name: "Ещё", icon: "more" as const }];
 
   return (
     <nav
       aria-label="Разделы"
-      className="flex max-md:fixed max-md:inset-x-0 max-md:bottom-0 max-md:z-10 max-md:border-t max-md:border-border max-md:bg-surface"
+      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
     >
-      {links.map(({ href, name, at }) => (
+      {links.map(({ href, name, icon }) => (
         <Link
           key={href}
           href={href}
-          aria-current={path.startsWith(href) || (href === "/more" && isRare) ? "page" : undefined}
-          className={`inline-flex min-h-14 items-center justify-center px-3 font-medium hover:bg-tint aria-[current]:font-semibold aria-[current]:text-cherry aria-[current]:shadow-[inset_0_-3px_var(--cherry)] max-md:flex-1 max-md:px-0 max-md:text-sm max-md:aria-[current]:shadow-[inset_0_3px_var(--cherry)] ${at}`}
+          aria-current={path.startsWith(href) || (href === "/more" && !isDaily) ? "page" : undefined}
+          className="flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted aria-[current]:font-bold aria-[current]:text-cherry"
         >
+          <Icon name={icon} className="size-6" />
           {name}
         </Link>
       ))}

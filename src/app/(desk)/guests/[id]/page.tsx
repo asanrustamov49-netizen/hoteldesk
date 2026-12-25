@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ActionForm } from "@/components/shared/action-form";
 import { buttonClass } from "@/components/ui/button";
+import { ModalButton } from "@/components/ui/modal-button";
+import { PageHead } from "@/components/ui/page-head";
 import { TextField } from "@/components/ui/text-field";
 import { countNights } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/server/current-user";
@@ -28,29 +30,12 @@ export default async function GuestPage({ params }: PageProps<"/guests/[id]">) {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-3xl font-bold">{guest.name}</h1>
-          <p className="text-muted">
-            Проживаний: {guest.stays}, завершённых ночей: {nights}
-          </p>
-        </div>
-        <Link href={`/bookings/new?guest=${id}`} className={buttonClass()}>
-          Новая бронь
-        </Link>
-      </div>
-      <div className="grid items-start gap-6 lg:grid-cols-2">
-        <section className="flex flex-col gap-3">
-          <h2 className="text-lg font-semibold">Брони</h2>
-          {bookings.length > 0 ? (
-            <BookingList bookings={bookings} />
-          ) : (
-            <p className="text-muted">Броней пока нет.</p>
-          )}
-        </section>
-        <section className="panel flex flex-col gap-4">
-          <h2 className="text-lg font-semibold">Карточка</h2>
-          <ActionForm action={saveGuest} submit="Сохранить" look="outline">
+      <PageHead
+        title={guest.name}
+        hint={`Проживаний: ${guest.stays}, завершённых ночей: ${nights}`}
+      >
+        <ModalButton label="Изменить карточку" title="Карточка гостя">
+          <ActionForm action={saveGuest} submit="Сохранить">
             <input type="hidden" name="id" value={id} />
             <TextField label="Имя" name="name" defaultValue={guest.name} maxLength={100} />
             <TextField label="Телефон" name="phone" type="tel" defaultValue={guest.phone} />
@@ -61,8 +46,25 @@ export default async function GuestPage({ params }: PageProps<"/guests/[id]">) {
               maxLength={500}
             />
           </ActionForm>
+        </ModalButton>
+        <Link href={`/bookings/new?guest=${id}`} className={buttonClass()}>
+          Новая бронь
+        </Link>
+      </PageHead>
+      <p className="panel flex flex-wrap items-center gap-x-6">
+        <a href={`tel:${guest.phone}`} className="inline-flex min-h-11 items-center font-semibold underline">
+          {guest.phone}
+        </a>
+        {guest.note && <span>{guest.note}</span>}
+      </p>
+        <section className="flex flex-col gap-3">
+          <h2 className="text-lg font-semibold">Брони</h2>
+          {bookings.length > 0 ? (
+            <BookingList bookings={bookings} />
+          ) : (
+            <p className="text-muted">Броней пока нет.</p>
+          )}
         </section>
-      </div>
     </div>
   );
 }

@@ -32,10 +32,21 @@ test("бронь, предоплата, заселение, услуга, доп
   page,
 }) => {
   await enter(page, "Я администратор");
+  // Другая гостиница: параллельный тест занимает номера в «Арче».
+  await page.getByRole("button", { name: "Толкун" }).click();
+  await expect(page.getByRole("button", { name: "Толкун", pressed: true })).toBeVisible();
   await page.getByRole("link", { name: "Шахматка" }).first().click();
-  await page.getByRole("link", { name: "Новая бронь", exact: true }).click();
+  await page.getByRole("link", { name: "Новая бронь", exact: true }).first().click();
+  // Окно открывается поверх шахматки, адрес не меняется.
+  await expect(page).toHaveURL(/board/);
+  const window = page.getByRole("dialog", { name: "Новая бронь" });
+  await window.getByRole("button", { name: /^Выезд/ }).click();
+  await page.keyboard.press("ArrowRight");
+  await page.keyboard.press("Enter");
+  await expect(window.getByText("цена за 2 ночи")).toBeVisible();
+  await checkPage(page);
 
-  const room = page
+  const room = window
     .locator("label", { has: page.getByRole("radio") })
     .filter({ hasNotText: /не убран|не выехал/ })
     .first();
@@ -46,22 +57,27 @@ test("бронь, предоплата, заселение, услуга, доп
   await page.getByRole("button", { name: "Забронировать" }).click();
   await expect(page.getByRole("heading", { name: "Проверкина Анна" })).toBeVisible();
 
-  await page.getByLabel("Сумма, сом").first().fill("1000");
-  await page.getByRole("button", { name: "Принять оплату" }).click();
+  const pay = page.getByRole("button", { name: "Принять оплату" });
+  const dialog = page.getByRole("dialog");
+  await pay.click();
+  await dialog.getByLabel("Сумма, сом").fill("1000");
+  await checkPage(page);
+  await dialog.getByRole("button", { name: "Принять оплату" }).click();
   await expect(shown(page, "Оплата записана")).toBeVisible();
   await page.getByRole("button", { name: "Заселить" }).click();
   await expect(shown(page, "Живёт")).toBeVisible();
 
-  await page.getByText("Добавить услугу").click();
+  await page.getByRole("button", { name: "Добавить услугу" }).click();
   await page.getByRole("button", { name: "Добавить в счёт" }).click();
   await expect(shown(page, "Услуга добавлена")).toBeVisible();
   await checkPage(page);
 
   // Сумма подставлена: весь остаток вместе с услугой.
-  await page.getByRole("button", { name: "Принять оплату" }).click();
+  await pay.click();
+  await dialog.getByRole("button", { name: "Принять оплату" }).click();
   await expect(shown(page, "Всё оплачено")).toBeVisible();
-  await page.getByText("Выселить", { exact: true }).first().click();
   await page.getByRole("button", { name: "Выселить" }).click();
+  await dialog.getByRole("button", { name: "Выселить" }).click();
   await expect(shown(page, "Выехал")).toBeVisible();
 
   await page.getByRole("link", { name: "Карточка и все проживания" }).click();
@@ -91,7 +107,7 @@ test("продление, переселение и печать счёта", as
   // Прошедшие ночи остались за старым номером.
   await expect(page.getByText(/^Номер 16, 2 ночи/).filter({ visible: true })).toBeVisible();
 
-  await page.getByRole("link", { name: "Печать" }).click();
+  await page.getByRole("link", { name: "Печать счёта" }).click();
   await expect(page.getByText("Не фискальный документ")).toBeVisible();
   await checkPage(page);
 });
@@ -129,11 +145,30 @@ for (const [name, viewport] of [
   }
 }
 
+test("поиск открывает бронь с любой страницы, начатая форма не теряется", async ({ page }) => {
+  await enter(page, "Я администратор");
+  await page.goto("/admin/settings");
+  await page.getByRole("button", { name: "Найти" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill("Омуров");
+  await dialog.getByRole("link").first().click();
+  await expect(page.getByRole("heading", { name: "Омуров Бакыт" })).toBeVisible();
+  await expect(dialog).toHaveCount(0);
+
+  await page.getByRole("link", { name: "Услуги" }).click();
+  await page.getByRole("button", { name: "Новая услуга" }).click();
+  await dialog.getByLabel("Название").fill("Баня");
+  await page.mouse.click(5, 5);
+  await expect(dialog.getByLabel("Название")).toHaveValue("Баня");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+});
+
 test("ресепшен не видит управление, гость с улицы — ничего", async ({ page }) => {
   await page.goto("/today");
   await expect(page).toHaveURL(/login/);
   await enter(page, "Я на ресепшене");
-  await expect(page.getByRole("link", { name: "Управление" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Отчёты" })).toHaveCount(0);
   for (const section of ["reports", "staff", "settings", "journal"]) {
     await page.goto(`/admin/${section}`);
     await page.waitForURL("**/today");
@@ -164,16 +199,14 @@ test("администратор создаёт сотрудника, и тот 
   };
   await signIn(page, adminPhone, "e2e-only-password");
   await page.goto("/admin/staff");
-  const form = page.locator("form", {
-    has: page.getByRole("button", { name: "Добавить сотрудника" }),
-  });
+  await page.getByRole("button", { name: "Новый сотрудник", exact: true }).click();
+  const form = page.getByRole("dialog");
   await form.getByLabel("Имя").fill("Новый Сотрудник");
   await form.getByLabel("Телефон").fill(staffPhone);
   await form.getByLabel("Арча").selectOption("reception");
-  await form.getByRole("button").click();
+  await form.getByRole("button", { name: "Добавить сотрудника" }).click();
   await expect(form.getByRole("status")).toContainText("Пароль:");
   await expect(page.getByText("Новый Сотрудник").first()).toBeVisible();
-  await page.locator("summary").first().click();
   await checkPage(page);
   const text = await form.getByRole("status").innerText();
   const password = text.match(/Пароль: (\S+)\./)![1];

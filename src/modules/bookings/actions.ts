@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SearchItem } from "@/components/shared/live-search";
 import { firstError, type FormResult } from "@/lib/form";
@@ -21,15 +21,20 @@ import {
 import { searchBookings } from "./server/bookings";
 import { changeBooking, closeBooking, createBooking } from "./server/change";
 import { endRepair, startRepair } from "./server/periods";
+import { readBookingStart, type BookingParams, type BookingStart } from "./server/start";
 import { checkIn, checkOut, extendStay, moveGuest, setNightPrice } from "./server/stay";
 import { bookingErrors, statusNames, type BookingError } from "./statuses";
 
-const refreshPages = () => revalidatePath("/", "layout");
-
 function openBooking(result: { id: string } | { error: BookingError }): FormResult {
   if ("error" in result) return { error: bookingErrors[result.error] };
-  refreshPages();
+  refresh();
   redirect(`/bookings/${result.id}`);
+}
+
+/** Форма в окне: свободные номера без перехода на другую страницу. */
+export async function startBooking(params: BookingParams): Promise<BookingStart> {
+  const { hotel } = await requireUser();
+  return readBookingStart(hotel.id, params);
 }
 
 export async function addBooking(form: FormData): Promise<FormResult> {
@@ -71,13 +76,13 @@ export async function finishBooking(form: FormData): Promise<FormResult> {
   const input = closeSchema.safeParse(Object.fromEntries(form));
   if (!input.success) return firstError(input.error);
   const { id, move, ...details } = input.data;
-  return openBooking(await closeBooking(actor, id, move, details));
+  return stayHere(await closeBooking(actor, id, move, details));
 }
 
 /** Из списка «Сегодня» и со страницы брони: остаёмся там же. */
 function stayHere(result: { id: string } | { error: BookingError }): FormResult {
   if ("error" in result) return { error: bookingErrors[result.error] };
-  refreshPages();
+  refresh();
   return {};
 }
 
@@ -139,12 +144,12 @@ export async function closeRoom(form: FormData): Promise<FormResult> {
   }
   if (error === "past") return { error: "Начните ремонт с сегодняшнего дня." };
   if (error) return { error: bookingErrors[error] };
-  refreshPages();
+  refresh();
   return { done: "Номер закрыт на ремонт" };
 }
 
 export async function openRoom(form: FormData): Promise<void> {
   const actor = toActor(await requireAdmin());
   await endRepair(actor, uuidSchema.parse(form.get("periodId")));
-  refreshPages();
+  refresh();
 }

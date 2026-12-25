@@ -1,7 +1,7 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
 import { ActionForm } from "@/components/shared/action-form";
 import { buttonClass } from "@/components/ui/button";
+import { ModalButton } from "@/components/ui/modal-button";
 import { TextField } from "@/components/ui/text-field";
 import { formatDay, formatNights, formatPeople } from "@/lib/format/stay";
 import { changeNightPrice, finishBooking } from "../actions";
@@ -9,21 +9,11 @@ import type { Nights } from "../nights";
 import type { BookingLine } from "../server/bookings";
 import { CheckInForm, CheckOutForm } from "./check-forms";
 
-function Fold({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <details>
-      <summary className="min-h-11 cursor-pointer content-center">{title}</summary>
-      <div className="pt-2 pb-4">{children}</div>
-    </details>
-  );
-}
-
 function CloseForm({ id, move }: { id: string; move: "cancel" | "noShow" }) {
   return (
     <ActionForm
       action={finishBooking}
       submit={move === "cancel" ? "Отменить бронь" : "Отметить незаезд"}
-      look="outline"
     >
       <input type="hidden" name="id" value={id} />
       <input type="hidden" name="move" value={move} />
@@ -92,49 +82,45 @@ export function StayPanel({
       {booking.comment && <p>Комментарий: {booking.comment}</p>}
       {booking.cancelReason && <p>Причина: {booking.cancelReason}</p>}
 
-      {isBooked && booking.from <= today && (
-        <CheckInForm id={id} isClean={booking.isClean} />
-      )}
-      {isLiving && (
-        <div className="flex flex-wrap gap-3">
-          <Link href={`/bookings/${id}/extend`} className={buttonClass("outline")}>
-            Продлить
-          </Link>
-          {booking.to > today && (
-            <Link href={`/bookings/${id}/move`} className={buttonClass("outline")}>
-              Переселить
-            </Link>
-          )}
-        </div>
-      )}
       {(isBooked || isLiving) && (
-        <div className="border-t border-border pt-2">
+        <div className="flex flex-wrap gap-3 border-t border-border pt-4">
+          {isBooked && booking.from <= today && (
+            <CheckInForm id={id} isClean={booking.isClean} />
+          )}
           {isLiving && (
-            <Fold title="Выселить">
-              <CheckOutForm
-                id={id}
-                nights={nights}
-                balance={booking.balance}
-                today={today}
-                isAdmin={isAdmin}
-              />
-            </Fold>
+            <>
+              <ModalButton label="Выселить" look="brass" title={`Выселить: ${booking.guestName}`}>
+                <CheckOutForm
+                  id={id}
+                  nights={nights}
+                  balance={booking.balance}
+                  today={today}
+                  isAdmin={isAdmin}
+                />
+              </ModalButton>
+              <Link href={`/bookings/${id}/extend`} className={buttonClass("outline")}>
+                Продлить
+              </Link>
+              {booking.to > today && (
+                <Link href={`/bookings/${id}/move`} className={buttonClass("outline")}>
+                  Переселить
+                </Link>
+              )}
+            </>
           )}
           {isBooked && (
-            <Link
-              href={`/bookings/${id}/edit`}
-              className="flex min-h-11 items-center underline"
-            >
+            <Link href={`/bookings/${id}/edit`} className={buttonClass("outline")}>
               Изменить даты или номер
             </Link>
           )}
           {isAdmin && (
-            <Fold title="Изменить цену ночи">
-              <ActionForm action={changeNightPrice} submit="Сохранить цену" look="outline">
+            <ModalButton
+              label="Изменить цену"
+              title="Цена за ночь"
+              hint={isLiving ? "Прошедшие ночи останутся по старой цене." : undefined}
+            >
+              <ActionForm action={changeNightPrice} submit="Сохранить цену">
                 <input type="hidden" name="id" value={id} />
-                {isLiving && (
-                  <p className="text-muted">Прошедшие ночи останутся по старой цене.</p>
-                )}
                 <TextField
                   label="Цена за ночь, сом"
                   name="price"
@@ -143,17 +129,17 @@ export function StayPanel({
                 />
                 <TextField label="Причина" name="reason" maxLength={200} />
               </ActionForm>
-            </Fold>
+            </ModalButton>
           )}
           {isBooked && booking.from < today && (
-            <Fold title="Гость не приехал">
+            <ModalButton label="Гость не приехал">
               <CloseForm id={id} move="noShow" />
-            </Fold>
+            </ModalButton>
           )}
           {isBooked && (
-            <Fold title="Отменить бронь">
+            <ModalButton label="Отменить бронь" title="Отменить бронь?">
               <CloseForm id={id} move="cancel" />
-            </Fold>
+            </ModalButton>
           )}
         </div>
       )}

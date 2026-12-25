@@ -19,6 +19,7 @@ export function KeyRack({ rooms }: { rooms: Room[] }) {
       <h2 className="text-lg font-semibold">
         Занято номеров: {live} из {rooms.length}
       </h2>
+      <p className="text-on-cherry">Нажмите на ключ, чтобы открыть номер.</p>
       <ul className="mt-4 grid grid-cols-5 gap-x-1 gap-y-3 sm:grid-cols-[repeat(auto-fill,minmax(4.25rem,1fr))]">
         {rooms.map((room) => (
           <li key={room.id}>

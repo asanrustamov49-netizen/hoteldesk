@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  useContext,
   useEffect,
   useState,
   useTransition,
@@ -8,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { Button } from "@/components/ui/button";
+import { CloseWindow } from "@/components/ui/modal";
 import type { FormAction, FormResult } from "@/lib/form";
 
 type ActionFormProps = {
@@ -18,7 +20,7 @@ type ActionFormProps = {
   children?: ReactNode;
 };
 
-/** После ошибки введённое остаётся, после успеха форма начинается заново. */
+/** После ошибки введённое остаётся, после успеха форма начинается заново, а окно закрывается. */
 export function ActionForm({
   action,
   submit,
@@ -27,6 +29,7 @@ export function ActionForm({
   children,
 }: ActionFormProps) {
   const [result, setResult] = useState<FormResult>({});
+  const closeWindow = useContext(CloseWindow);
   const [visit, setVisit] = useState(0);
   const [pending, startTransition] = useTransition();
 
@@ -47,6 +50,7 @@ export function ActionForm({
       const next = await action(form);
       // Сообщение появляется вместе с обновлённой страницей, а не раньше неё.
       startTransition(() => {
+        if (closeWindow && !next.error && !next.keep) return closeWindow(next.done);
         setResult(next);
         if (!next.error) setVisit((value) => value + 1);
       });
@@ -56,13 +60,13 @@ export function ActionForm({
   return (
     <form key={visit} onSubmit={send} className={className}>
       {children}
-      <Button type="submit" look={look} disabled={pending} className="self-start">
+      <Button type="submit" look={look} disabled={pending} className={closeWindow ? "w-full" : "self-start"}>
         {pending ? "Сохраняем…" : submit}
       </Button>
       <p role="alert" className="text-danger empty:hidden">
         {result.error}
       </p>
-      <p role="status" className="empty:hidden">
+      <p role="status" className="font-medium empty:hidden">
         {result.done}
       </p>
     </form>

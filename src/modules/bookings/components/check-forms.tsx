@@ -46,7 +46,6 @@ export function CheckInForm({ id, isClean }: { id: string; isClean: boolean }) {
             type="checkbox"
             name="confirmDirty"
             value="yes"
-            className="size-5 accent-cherry"
           />
           Номер не убран, всё равно заселить
         </label>
@@ -55,8 +54,7 @@ export function CheckInForm({ id, isClean }: { id: string; isClean: boolean }) {
   );
 }
 
-const choice = "flex min-h-11 items-center gap-3";
-const radio = "size-5 accent-cherry";
+const choice = "flex min-h-11 cursor-pointer items-center gap-3";
 
 /** Заранее показывает, что снимется, добавится и останется к оплате. */
 export function CheckOutForm({
@@ -94,18 +92,18 @@ export function CheckOutForm({
             Выезд был {formatDay(last.to)}. Что сделать?
           </legend>
           <label className={choice}>
-            <input type="radio" name="overstay" value="nights" className={radio} />
+            <input type="radio" name="overstay" value="nights" />
             <span>
               Добавить {formatNights(last.to, today)},{" "}
               {formatMoney(countNights(last.to, today) * Number(last.price))}
             </span>
           </label>
           <label className={choice}>
-            <input type="radio" name="overstay" value="onTime" className={radio} />
+            <input type="radio" name="overstay" value="onTime" />
             Гость уехал вовремя, отметили поздно
           </label>
           <label className={choice}>
-            <input type="radio" name="overstay" value="fee" className={radio} />
+            <input type="radio" name="overstay" value="fee" />
             Взять доплату за поздний выезд
           </label>
           <TextField label="Сумма доплаты, сом" name="fee" inputMode="decimal" />
