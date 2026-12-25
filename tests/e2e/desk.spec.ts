@@ -151,8 +151,13 @@ for (const [name, viewport] of [
 test("поиск открывает бронь с любой страницы, начатая форма не теряется", async ({ page }) => {
   await enter(page, "Я администратор");
   await page.goto("/admin/settings");
-  await page.getByRole("button", { name: "Найти" }).click();
+  await page.getByRole("button", { name: /^Уведомления/ }).click();
+  await expect(page.getByRole("dialog", { name: "Уведомления" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: /^Найти гостя/ }).click();
   const dialog = page.getByRole("dialog");
+  await dialog.getByRole("searchbox").fill("выручка");
+  await expect(dialog.getByRole("link", { name: "Отчёты" })).toBeVisible();
   await dialog.getByRole("searchbox").fill("Омуров");
   await dialog.getByRole("link").first().click();
   await expect(page.getByRole("heading", { name: "Омуров Бакыт" })).toBeVisible();
@@ -168,6 +173,7 @@ test("поиск открывает бронь с любой страницы, �
 });
 
 test("ресепшен не видит управление, гость с улицы — ничего", async ({ page }) => {
+  expect((await page.request.get("/api/notices")).status()).toBe(401);
   await page.goto("/today");
   await expect(page).toHaveURL(/login/);
   await enter(page, "Я на ресепшене");

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
+import { Tile } from "@/components/ui/tile";
 import { PageHead } from "@/components/ui/page-head";
 import { logout } from "@/modules/auth/actions";
 import { roleNames } from "@/modules/auth/roles";
@@ -29,7 +30,7 @@ export default async function MorePage() {
               {group.links.map((link) => (
                 <li key={link.href}>
                   <Link href={link.href} className="flex min-h-14 items-center gap-3 font-medium">
-                    <Icon name={link.icon} className="size-6 text-cherry" />
+                    <Tile icon={link.icon} tone={group.tone} />
                     <span className="flex-1">{link.name}</span>
                     <Icon name="next" className="size-5 text-muted" />
                   </Link>

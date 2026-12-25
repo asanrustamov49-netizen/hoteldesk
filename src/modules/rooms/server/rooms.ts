@@ -75,6 +75,18 @@ export type LockedRoom = {
   price: string;
 };
 
+/** Номера, обозначение которых начинается с набранного. */
+export async function searchRooms(hotelId: string, text: string) {
+  const { rows } = await getPool().query<{ id: string; name: string; typeName: string }>(
+    `SELECT r.id, r.name, t.name AS "typeName"
+     FROM rooms r JOIN room_types t ON t.id = r.type_id
+     WHERE r.hotel_id = $1 AND r.is_active AND starts_with(lower(r.name), lower($2))
+     ORDER BY length(r.name), r.name LIMIT 4`,
+    [hotelId, text],
+  );
+  return rows;
+}
+
 /** Блокирует номер, чтобы брони и ремонты в нём шли по очереди. */
 export async function lockRoom(
   client: PoolClient,

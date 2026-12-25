@@ -4,7 +4,6 @@ import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import type { SearchItem } from "@/components/shared/live-search";
 import { firstError, type FormResult } from "@/lib/form";
-import { formatDay } from "@/lib/format/stay";
 import { toActor } from "@/modules/auth/actor";
 import { requireAdmin, requireUser } from "@/modules/auth/server/current-user";
 import { guestSchema, searchTextSchema } from "@/modules/guests/schemas";
@@ -18,12 +17,13 @@ import {
   staySchema,
   uuidSchema,
 } from "./schemas";
+import { toBookingItem } from "./search-item";
 import { searchBookings } from "./server/bookings";
 import { changeBooking, closeBooking, createBooking } from "./server/change";
 import { endRepair, startRepair } from "./server/periods";
 import { readBookingStart, type BookingParams, type BookingStart } from "./server/start";
 import { checkIn, checkOut, extendStay, moveGuest, setNightPrice } from "./server/stay";
-import { bookingErrors, statusNames, type BookingError } from "./statuses";
+import { bookingErrors, type BookingError } from "./statuses";
 
 function openBooking(result: { id: string } | { error: BookingError }): FormResult {
   if ("error" in result) return { error: bookingErrors[result.error] };
@@ -127,11 +127,7 @@ export async function changeNightPrice(form: FormData): Promise<FormResult> {
 export async function findBookings(text: string): Promise<SearchItem[]> {
   const { hotel } = await requireUser();
   const found = await searchBookings(hotel.id, searchTextSchema.parse(text));
-  return found.map((line) => ({
-    href: `/bookings/${line.id}`,
-    title: `${line.guestName}, номер ${line.room}`,
-    note: `${line.number}: ${formatDay(line.from)} – ${formatDay(line.to)}, ${statusNames[line.status].toLowerCase()}`,
-  }));
+  return found.map(toBookingItem);
 }
 
 export async function closeRoom(form: FormData): Promise<FormResult> {

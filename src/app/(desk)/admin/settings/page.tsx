@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { ActionForm } from "@/components/shared/action-form";
 import { PageHead } from "@/components/ui/page-head";
 import { SelectField } from "@/components/ui/select-field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { requireAdmin } from "@/modules/auth/server/current-user";
 import { saveSettings } from "@/modules/settings/actions";
@@ -28,10 +29,9 @@ export default async function SettingsPage() {
           <TextField label="Название" name="name" defaultValue={info.name} maxLength={80} />
           <TextField label="Город" name="city" defaultValue={info.city} maxLength={120} />
           <TextField label="Адрес" name="address" defaultValue={info.address} maxLength={120} />
-          <TextField
+          <PhoneField
             label="Телефон, необязательно"
             name="phone"
-            type="tel"
             defaultValue={info.phone ?? ""}
           />
           <div className="grid grid-cols-2 gap-4">

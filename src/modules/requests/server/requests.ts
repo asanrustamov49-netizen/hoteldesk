@@ -1,5 +1,4 @@
 import "server-only";
-import { cache } from "react";
 import { getToday } from "@/lib/dates";
 import { getPool, withTransaction } from "@/lib/db";
 import { writeAudit } from "@/modules/audit/server/audit";
@@ -115,16 +114,6 @@ export async function listRequests(hotelId: string): Promise<RequestLine[]> {
   );
   return rows;
 }
-
-/** Нужно и меню, и экрану «Сегодня»: запрос к базе один. */
-export const countRequests = cache(async (hotelId: string): Promise<number> => {
-  const { rows } = await getPool().query<{ count: number }>(
-    `SELECT count(*)::int AS count FROM booking_requests
-     WHERE hotel_id = $1 AND status = 'new'`,
-    [hotelId],
-  );
-  return rows[0].count;
-});
 
 /** Бронь создаётся в первом свободном номере категории по цене из заявки. */
 export async function acceptRequest(

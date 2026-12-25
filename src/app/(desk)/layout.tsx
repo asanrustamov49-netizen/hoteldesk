@@ -1,29 +1,30 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LiveSearch } from "@/components/shared/live-search";
 import { DeskSidebar } from "@/modules/auth/components/desk-sidebar";
-import { findBookings } from "@/modules/bookings/actions";
 import { BookingWindow } from "@/modules/bookings/components/booking-window";
-import { countRequests } from "@/modules/requests/server/requests";
+import { DeskHeader } from "@/modules/desk/components/desk-header";
+import { countRequests, listNotices } from "@/modules/desk/server/notices";
 
 export const metadata: Metadata = { robots: { index: false } };
+
+const readRequests = async (hotelId: string) => countRequests(await listNotices(hotelId));
 
 export default function DeskLayout({ children }: LayoutProps<"/">) {
   return (
     <BookingWindow>
       <Suspense
-        fallback={
-          <div className="h-16 border-b border-border bg-surface lg:h-dvh lg:border-r lg:border-b-0" />
-        }
+        fallback={<div className="hidden h-dvh border-r border-border bg-surface lg:block" />}
       >
-        <DeskSidebar
-          countRequests={countRequests}
-          search={
-            <LiveSearch label="Имя, телефон или номер брони" search={findBookings} />
-          }
-        />
+        <DeskSidebar countRequests={readRequests} />
       </Suspense>
-      <main className="page-width min-w-0 pt-6 pb-28 lg:px-8 lg:pb-10">{children}</main>
+      <div className="min-w-0">
+        <Suspense
+          fallback={<div className="sticky top-0 z-20 h-16 border-b border-border bg-surface" />}
+        >
+          <DeskHeader />
+        </Suspense>
+        <main className="page-width pt-6 pb-28 lg:px-8 lg:pb-10">{children}</main>
+      </div>
     </BookingWindow>
   );
 }

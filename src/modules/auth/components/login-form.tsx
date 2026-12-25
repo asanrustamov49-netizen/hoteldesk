@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { Button } from "@/components/ui/button";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { login } from "../actions";
 
@@ -10,12 +11,10 @@ export function LoginForm() {
 
   return (
     <form action={action} noValidate className="flex flex-col gap-4">
-      <TextField
+      <PhoneField
         label="Телефон"
         name="phone"
-        type="tel"
         autoComplete="username"
-        placeholder="0555 123 456"
         defaultValue={state.phone}
         error={state.errors?.phone?.[0]}
       />

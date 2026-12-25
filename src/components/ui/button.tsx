@@ -4,7 +4,7 @@ const looks = {
   main: "bg-cherry text-white shadow-sm hover:bg-cherry-deep",
   brass: "bg-brass text-foreground shadow-sm hover:bg-brass-deep",
   outline: "border border-border-strong bg-surface hover:border-cherry hover:bg-tint",
-  quiet: "bg-tint text-cherry-deep hover:bg-[#f5d3dd]",
+  quiet: "bg-tint text-cherry-deep hover:bg-cherry hover:text-white",
 };
 
 export type ButtonLook = keyof typeof looks;

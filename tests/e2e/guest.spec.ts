@@ -14,7 +14,9 @@ test("гость без входа отправляет заявку, админ
   await dialog.getByRole("button", { name: "Отправить заявку" }).click();
   await expect(dialog.getByRole("alert")).toContainText("Введите номер");
   await expect(dialog.getByLabel("Ваше имя")).toHaveValue("Гостева Вера");
-  await dialog.getByLabel("Телефон").fill("0555 040 506");
+  await dialog.getByLabel("Телефон").fill("");
+  await dialog.getByLabel("Телефон").pressSequentially("555040506");
+  await expect(dialog.getByLabel("Телефон")).toHaveValue("(555)-04-05-06");
   await dialog.getByRole("button", { name: "Отправить заявку" }).click();
   await expect(dialog.getByRole("heading", { name: /^Заявка \d+ отправлена$/ })).toBeVisible();
   await dialog.getByRole("button", { name: "Готово" }).click();

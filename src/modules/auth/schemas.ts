@@ -6,7 +6,7 @@ export const phoneSchema = z.string().transform((value, context) => {
   if (phone) return phone;
   context.addIssue({
     code: "custom",
-    message: "Введите номер, например 0555 123 456",
+    message: "Введите номер, например (555)-12-34-56",
   });
   return z.NEVER;
 });

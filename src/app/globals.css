@@ -1,9 +1,9 @@
 @import "tailwindcss";
 
-/* Вишнёвый и латунь ключа от номера: решение D-08 в ТЗ. */
+/* Вишнёвый и латунь: D-08. Бирюза озера и цвета дел: D-11. */
 :root {
   color-scheme: light;
-  --canvas: #f0eef0;
+  --canvas: #eef4f5;
   --surface: #ffffff;
   --tint: #fbe8ee;
   --foreground: #21171b;
@@ -14,9 +14,26 @@
   --brass: #f5b83d;
   --brass-deep: #e7a51f;
   --danger: #b42318;
-  --border: #cdc7cb;
+  --lake: #0b6470;
+  --lake-tint: #d8f1f0;
+  --sun: #7a4b00;
+  --sun-tint: #ffedc2;
+  --coral: #b3391c;
+  --coral-tint: #ffe3d9;
+  --leaf: #14603a;
+  --leaf-tint: #d9f0e0;
+  --border: #c9d1d3;
   --border-strong: #75696f;
   --float: 0 12px 40px rgb(33 23 27 / 0.24);
+}
+
+/* «Толкун» перекрашивает главный цвет в бирюзовый, см. config/palettes.ts. */
+[data-palette="lake"],
+.desk:has(> [data-hotel="lake"]) {
+  --tint: #d8f1f0;
+  --cherry: #0b6470;
+  --cherry-deep: #07404a;
+  --on-cherry: #c4ecec;
 }
 
 @theme inline {
@@ -31,6 +48,14 @@
   --color-brass: var(--brass);
   --color-brass-deep: var(--brass-deep);
   --color-danger: var(--danger);
+  --color-lake: var(--lake);
+  --color-lake-tint: var(--lake-tint);
+  --color-sun: var(--sun);
+  --color-sun-tint: var(--sun-tint);
+  --color-coral: var(--coral);
+  --color-coral-tint: var(--coral-tint);
+  --color-leaf: var(--leaf);
+  --color-leaf-tint: var(--leaf-tint);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --font-sans: var(--font-onest), Arial, sans-serif;
@@ -39,6 +64,11 @@
 }
 
 @layer base {
+  /* Шапка закреплена: раздел по ссылке не прячется под ней. */
+  html {
+    scroll-padding-top: 5.5rem;
+  }
+
   body {
     background: var(--canvas);
     color: var(--foreground);
@@ -155,6 +185,7 @@
     }
 
     ::picker(select) {
+      scrollbar-width: none;
       margin-block: 0.375rem;
       min-width: anchor-size(width);
       max-height: 20rem;
@@ -236,7 +267,7 @@
     align-items: center;
     padding-right: 2.5rem;
     background: var(--surface)
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2396193f' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4-4 4 4M6 12l4 4 4-4'/%3E%3C/svg%3E")
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234d4248' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 8 4-4 4 4M6 12l4 4 4-4'/%3E%3C/svg%3E")
       right 0.75rem center / 1.25rem no-repeat;
   }
 
@@ -250,6 +281,31 @@
     padding: 0.75rem;
     color: var(--foreground);
     box-shadow: var(--float);
+  }
+
+  /* Уведомления висят под колокольчиком. */
+  .notices {
+    inset: 4.5rem 1rem auto auto;
+    width: min(25rem, 100vw - 2rem);
+    max-height: min(100dvh - 6rem, 40rem);
+    overflow-y: auto;
+  }
+
+  @media (min-width: 64rem) {
+    .notices {
+      right: 2rem;
+    }
+  }
+
+  /* В окнах листают без полосы прокрутки. */
+  .window,
+  .popup {
+    scrollbar-width: none;
+  }
+
+  .window::-webkit-scrollbar,
+  .popup::-webkit-scrollbar {
+    display: none;
   }
 
   /* Окно по центру, на телефоне выезжает снизу. */

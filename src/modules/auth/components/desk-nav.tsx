@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/ui/icon";
+import { Tile } from "@/components/ui/tile";
 import { sectionsFor, tabLinks } from "../sections";
 import type { Role } from "../server/sessions";
 
@@ -33,9 +34,9 @@ export function SideNav({ role, requests }: { role: Role; requests: number }) {
                 <Link
                   href={href}
                   aria-current={path.startsWith(href) ? "page" : undefined}
-                  className="flex min-h-10 items-center gap-3 rounded-xl px-3 font-medium hover:bg-tint aria-[current]:bg-cherry aria-[current]:font-semibold aria-[current]:text-white [&>svg]:text-cherry aria-[current]:[&>svg]:text-white"
+                  className="flex min-h-10 items-center gap-3 rounded-xl px-2 font-medium hover:bg-tint aria-[current]:bg-cherry aria-[current]:font-semibold aria-[current]:text-white"
                 >
-                  <Icon name={icon} />
+                  <Tile icon={icon} tone={group.tone} />
                   {name}
                   {href === "/requests" && <Waiting count={requests} className="ml-auto" />}
                 </Link>

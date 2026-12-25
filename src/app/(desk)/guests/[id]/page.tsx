@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatPhone } from "@/lib/format/phone";
 import { ActionForm } from "@/components/shared/action-form";
 import { buttonClass } from "@/components/ui/button";
 import { ModalButton } from "@/components/ui/modal-button";
 import { PageHead } from "@/components/ui/page-head";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { countNights } from "@/lib/dates";
 import { requireUser } from "@/modules/auth/server/current-user";
@@ -38,7 +40,7 @@ export default async function GuestPage({ params }: PageProps<"/guests/[id]">) {
           <ActionForm action={saveGuest} submit="Сохранить">
             <input type="hidden" name="id" value={id} />
             <TextField label="Имя" name="name" defaultValue={guest.name} maxLength={100} />
-            <TextField label="Телефон" name="phone" type="tel" defaultValue={guest.phone} />
+            <PhoneField label="Телефон" name="phone" defaultValue={formatPhone(guest.phone)} />
             <TextField
               label="Заметка, необязательно"
               name="note"
@@ -53,7 +55,7 @@ export default async function GuestPage({ params }: PageProps<"/guests/[id]">) {
       </PageHead>
       <p className="panel flex flex-wrap items-center gap-x-6">
         <a href={`tel:${guest.phone}`} className="inline-flex min-h-11 items-center font-semibold underline">
-          {guest.phone}
+          {formatPhone(guest.phone)}
         </a>
         {guest.note && <span>{guest.note}</span>}
       </p>

@@ -1,6 +1,6 @@
 /** Появляется сразу после нажатия, пока база отвечает. */
 export default function PageLoading() {
-  const block = "animate-pulse rounded-panel bg-[#e2dde0]";
+  const block = "animate-pulse rounded-panel bg-[#d5e0e2]";
   return (
     <div role="status" className="flex flex-col gap-6">
       <span className="sr-only">Загружаем…</span>

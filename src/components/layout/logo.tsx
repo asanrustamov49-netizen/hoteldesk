@@ -1,28 +1,26 @@
-/** Брелок от номера: овал с отверстием, внутри буква H. */
+/** Две башни и мост между ними — буква H. Внизу дверь, над ней солнце. */
 export function Logo({
   light = false,
   compact = false,
 }: {
+  /** На тёмном фоне. */
   light?: boolean;
   /** На телефоне остаётся только знак. */
   compact?: boolean;
 }) {
   return (
-    <span className="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
-      <svg viewBox="0 0 24 36" className="h-9 w-6" aria-hidden="true">
+    <span className="inline-flex items-center gap-2.5 text-xl font-extrabold tracking-tight">
+      <svg viewBox="0 0 40 40" className="size-10 shrink-0" aria-hidden="true">
+        <rect width="40" height="40" rx="11" fill={light ? "#f5b83d" : "#96193f"} />
         <path
-          fillRule="evenodd"
-          d="M12 0c5 0 7 4 8.500 9C22.500 13 24 17 24 23.500 24 31 19 36 12 36S0 31 0 23.500C0 17 1.500 13 3.500 9 5 4 7 0 12 0Zm0 4a2.500 2.500 0 1 0 0 5 2.500 2.500 0 0 0 0-5Z"
-          className={light ? "fill-brass" : "fill-cherry"}
+          d="M9 9h7v8h8V9h7v22h-7v-4a4 4 0 0 0-8 0v4H9Z"
+          fill={light ? "#640e29" : "#fff"}
         />
-        <path
-          d="M8 16v13M16 16v13M8 22.500h8"
-          fill="none"
-          strokeWidth="3"
-          className={light ? "stroke-cherry-deep" : "stroke-brass"}
-        />
+        <circle cx="20" cy="11.500" r="2.700" fill={light ? "#fff" : "#f5b83d"} />
       </svg>
-      <span className={compact ? "max-lg:hidden" : ""}>HotelDesk</span>
+      <span className={compact ? "max-lg:sr-only" : ""}>
+        Hotel<span className={light ? "text-brass" : "text-[#96193f]"}>Desk</span>
+      </span>
     </span>
   );
 }

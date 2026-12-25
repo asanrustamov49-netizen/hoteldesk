@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { formatPhone } from "@/lib/format/phone";
 import { ModalButton } from "@/components/ui/modal-button";
 import { PageHead } from "@/components/ui/page-head";
 import { roleNames } from "@/modules/auth/roles";
@@ -44,7 +45,7 @@ export default async function StaffPage() {
                   {member.isActive ? roleNames[member.roles[hotel.id]] : "Отключён"}
                 </span>
               </p>
-              {member.phone && <p className="tabular-nums">{member.phone}</p>}
+              {member.phone && <p className="tabular-nums">{formatPhone(member.phone)}</p>}
               {!isDemo && !member.isDemo && (
                 <ModalButton
                   label="Изменить"

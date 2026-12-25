@@ -1,10 +1,12 @@
 "use client";
 
 import { useContext, useEffect, useRef, useState, useTransition, type FormEvent } from "react";
+import { formatPhone } from "@/lib/format/phone";
 import { RequestKey } from "@/components/shared/request-key";
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { CloseWindow } from "@/components/ui/modal";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { formatMoney } from "@/lib/format/money";
 import { formatDay, formatNights, formatPeople } from "@/lib/format/stay";
@@ -84,7 +86,7 @@ export function RequestForm({ hotel, offer, stay, isDemo }: Props) {
           </h3>
           <p>
             Ресепшен проверит даты и позвонит на{" "}
-            <b className="whitespace-nowrap">{sent.phone}</b>. Номер закрепится за вами после
+            <b className="whitespace-nowrap">{formatPhone(sent.phone)}</b>. Номер закрепится за вами после
             подтверждения.
           </p>
           {isDemo && (
@@ -112,12 +114,10 @@ export function RequestForm({ hotel, offer, stay, isDemo }: Props) {
       <input type="hidden" name="people" value={stay.people} />
       <Summary hotel={hotel} offer={offer} stay={stay} />
       <TextField label="Ваше имя" name="name" autoComplete="name" maxLength={100} required />
-      <TextField
+      <PhoneField
         label="Телефон"
         name="phone"
-        type="tel"
         autoComplete="tel"
-        placeholder="0555 123 456"
         required
       />
       <TextField

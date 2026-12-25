@@ -36,9 +36,10 @@ Then, with `DEMO_LOGIN=true`, two buttons at the bottom of the same page let you
 - **Guest page:** free rooms and the full price for the chosen dates, no registration. A request reaches reception, one tap turns it into a booking at the price the guest saw.
 - **Board:** 14 days by room, repairs and cleaning included. On a phone it becomes a list for one day.
 - **Today:** arrivals, departures, rooms to clean and debts, each with its main action in one tap.
+- **Notifications:** new requests, late arrivals and departures, unpaid bills. They are read from the data itself, so a finished task disappears on its own.
 - **Stay:** check-in, extension, move to another room, early and late departure, no-show.
 - **Bill:** nights, services, prepayments, refunds and a printable invoice. Mistakes are voided with a reason, never deleted.
-- **Two hotels:** separate rooms, guests, money and staff roles, one account.
+- **Two hotels:** separate rooms, guests, money and staff roles, one account. Each has its own colour, so it is always clear which one is open.
 - **Reports:** occupancy, average night price and daily takings by payment method.
 
 ## Decisions worth a look
@@ -48,7 +49,7 @@ Then, with `DEMO_LOGIN=true`, two buttons at the bottom of the same page let you
 - **Hotels are isolated on the server.** Every read and every action starts with a session check, and the hotel comes from it, never from the browser. See [`src/modules/auth`](src/modules/auth).
 - **Every change is a transaction with a journal entry.** A repeated request does not create a second booking or payment.
 - **SQL without an ORM.** Versioned migrations, parameterized queries, money as `NUMERIC`, stay dates as plain days in the Bishkek time zone.
-- **Nothing is more than three clicks away.** Every section is in the sidebar, a new booking and search open over any page, and forms live in native `<dialog>` windows. The calendar, selects and switches are custom, keyboard-friendly and add no dependencies.
+- **Nothing is more than three clicks away.** Every section is in the sidebar, the header has notifications, a new booking and a search (Ctrl K) over bookings, guests, rooms and sections, and forms live in native `<dialog>` windows. The calendar, selects and switches are custom, keyboard-friendly and add no dependencies.
 - **Tested the way it is used.** Integration tests on a real PostgreSQL with parallel bookings, and Playwright for the whole stay and accessibility on a computer and a phone.
 
 ## Structure
@@ -57,7 +58,7 @@ A modular monolith. Pages call modules, modules own their SQL.
 
 ```text
 src/app         routes and layouts
-src/modules     auth, bookings, requests, billing, rooms, guests, reports, staff, settings, audit, demo
+src/modules     auth, bookings, requests, billing, rooms, guests, desk, reports, staff, settings, audit, demo
 src/components  shared interface parts
 src/lib         database, dates, money, formatting
 db              migrations and demo data

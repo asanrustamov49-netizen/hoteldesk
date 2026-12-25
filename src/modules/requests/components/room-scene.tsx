@@ -1,5 +1,8 @@
-const walls = ["#f6e4dc", "#f3dbe0", "#e6e0ee", "#f8e6bf"];
-const blankets = ["#96193f", "#b5652b", "#5b4a86", "#640e29"];
+const walls = ["#fbe6d8", "#d8f1f0", "#e6e0f6", "#ffedc2"];
+const blankets = {
+  archa: ["#96193f", "#c9572f", "#5b4a86", "#640e29"],
+  tolkun: ["#0b6470", "#1f7a5c", "#2f5f9e", "#07404a"],
+};
 
 const views = {
   yard: (
@@ -16,7 +19,7 @@ const views = {
       <path d="M0 0h120v80H0z" fill="#ffd590" />
       <circle cx="82" cy="36" r="11" fill="#fff3d1" />
       <path d="m0 46 26-16 20 10 28-18 46 24v34H0Z" fill="#a23f58" />
-      <path d="M0 46h120v34H0z" fill="#46385f" />
+      <path d="M0 46h120v34H0z" fill="#0f7f88" />
       <path d="M70 52h24M64 60h36M74 68h18" stroke="#ffd77a" strokeWidth="3" />
     </>
   ),
@@ -103,7 +106,7 @@ export function RoomScene({
                 strokeWidth="2"
               />
             ))}
-            <path d={`M${x} 150h${width}v36a8 8 0 0 1-8 8H${x + 8}a8 8 0 0 1-8-8Z`} fill={blankets[kind]} />
+            <path d={`M${x} 150h${width}v36a8 8 0 0 1-8 8H${x + 8}a8 8 0 0 1-8-8Z`} fill={blankets[slug === "tolkun" ? "tolkun" : "archa"][kind]} />
             <path d={`M${x} 150h${width}v9H${x}z`} fill="#fbe8ee" />
           </g>
         );

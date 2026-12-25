@@ -1,3 +1,4 @@
+import { formatPhone } from "@/lib/format/phone";
 import { ActionForm } from "@/components/shared/action-form";
 import { ModalButton } from "@/components/ui/modal-button";
 import { TextField } from "@/components/ui/text-field";
@@ -31,7 +32,7 @@ export function RequestList({ requests, today }: { requests: RequestLine[]; toda
                     href={`tel:${line.phone}`}
                     className="inline-flex min-h-11 items-center text-lg font-semibold text-cherry underline underline-offset-4"
                   >
-                    {line.phone}
+                    {formatPhone(line.phone)}
                   </a>
                   <span>
                     Заявка {line.number}, {formatMoment(line.createdAt)}

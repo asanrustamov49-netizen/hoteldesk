@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatPhone } from "@/lib/format/phone";
 import { PrintButton } from "@/components/shared/print-button";
 import { getToday } from "@/lib/dates";
 import { formatDay } from "@/lib/format/stay";
@@ -38,7 +39,7 @@ export default async function InvoicePage({ params }: PageProps<"/bookings/[id]/
           <p className="text-xl font-bold">{info.name}</p>
           <p className="text-muted">
             {info.city}, {info.address}
-            {info.phone && `, ${info.phone}`}
+            {info.phone && `, ${formatPhone(info.phone)}`}
           </p>
         </header>
         <div>

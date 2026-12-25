@@ -7,6 +7,7 @@ import { firstError, type FormResult } from "@/lib/form";
 import { toActor } from "@/modules/auth/actor";
 import { requireUser } from "@/modules/auth/server/current-user";
 import { guestCardSchema, searchTextSchema } from "./schemas";
+import { toGuestItem } from "./search-item";
 import { searchGuests, updateGuest, type Guest } from "./server/guests";
 
 export async function findGuests(text: string): Promise<Guest[]> {
@@ -15,11 +16,7 @@ export async function findGuests(text: string): Promise<Guest[]> {
 }
 
 export async function findGuestLinks(text: string): Promise<SearchItem[]> {
-  return (await findGuests(text)).map((guest) => ({
-    href: `/guests/${guest.id}`,
-    title: guest.name,
-    note: guest.phone,
-  }));
+  return (await findGuests(text)).map(toGuestItem);
 }
 
 export async function saveGuest(form: FormData): Promise<FormResult> {

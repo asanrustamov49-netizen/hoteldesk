@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { formatPhone } from "@/lib/format/phone";
 import { LiveSearch } from "@/components/shared/live-search";
 import { Pager } from "@/components/shared/pager";
 import { PageHead } from "@/components/ui/page-head";
@@ -32,7 +33,7 @@ export default async function GuestsPage({ searchParams }: PageProps<"/guests">)
                 className="flex flex-wrap items-center gap-x-4 py-3 hover:text-cherry"
               >
                 <span className="min-w-48 flex-1 font-semibold">{guest.name}</span>
-                <span className="tabular-nums">{guest.phone}</span>
+                <span className="tabular-nums">{formatPhone(guest.phone)}</span>
                 <span className="w-32 text-right text-sm text-muted">
                   {guest.stays > 0 ? `Жил(а) ${formatStays(guest.stays)}` : "Ещё не жил(а)"}
                 </span>

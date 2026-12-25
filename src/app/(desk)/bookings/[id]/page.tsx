@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { formatPhone } from "@/lib/format/phone";
 import { getToday } from "@/lib/dates";
 import { formatMoment } from "@/lib/format/date";
 import { auditNames } from "@/modules/audit/actions-list";
@@ -61,7 +62,7 @@ export default async function BookingPage({ params }: PageProps<"/bookings/[id]"
             href={`tel:${booking.phone}`}
             className="mr-6 inline-flex min-h-11 items-center underline"
           >
-            {booking.phone}
+            {formatPhone(booking.phone)}
           </a>
           <Link
             href={`/guests/${booking.guestId}`}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { formatPhone } from "@/lib/format/phone";
 import { useSearch } from "@/components/shared/use-search";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { formatStays } from "@/lib/format/stay";
 import { findGuests } from "../actions";
@@ -19,7 +21,7 @@ export function GuestPicker({ initial = null }: { initial?: Picked | null }) {
         <input type="hidden" name="guestId" value={picked.id} />
         <p>
           <span className="font-semibold">{picked.name}</span>
-          <span className="block text-sm text-muted">{picked.phone}</span>
+          <span className="block text-sm text-muted">{formatPhone(picked.phone)}</span>
         </p>
         <button
           type="button"
@@ -45,13 +47,11 @@ export function GuestPicker({ initial = null }: { initial?: Picked | null }) {
           maxLength={100}
           onChange={(event) => run(event.target.value)}
         />
-        <TextField
+        <PhoneField
           label="Телефон"
           name="phone"
-          type="tel"
           autoComplete="off"
-          placeholder="0555 123 456"
-          onChange={(event) => run(event.target.value)}
+          onChange={run}
         />
       </div>
       <div role="status">
@@ -67,7 +67,7 @@ export function GuestPicker({ initial = null }: { initial?: Picked | null }) {
                     className="flex min-h-11 w-full flex-wrap items-center gap-x-3 rounded-control px-2 text-left hover:bg-tint"
                   >
                     <span className="font-semibold">{guest.name}</span>
-                    <span>{guest.phone}</span>
+                    <span>{formatPhone(guest.phone)}</span>
                     {guest.stays > 0 && (
                       <span className="text-sm text-muted">
                         приезжал(а) {formatStays(guest.stays)}

@@ -13,7 +13,7 @@ export type StaffUser = {
   name: string;
   isDemo: boolean;
   /** Открытая гостиница: все данные читаются и меняются только в ней. */
-  hotel: { id: string; name: string; city: string };
+  hotel: { id: string; slug: string; name: string; city: string };
   role: Role;
   hotels: { id: string; name: string; role: Role }[];
 };
@@ -48,7 +48,7 @@ export async function startSession(userId: string): Promise<string | null> {
 export async function findUser(token: string): Promise<StaffUser | null> {
   const { rows } = await getPool().query<StaffUser>(
     `SELECT u.id, u.name, u.demo_role IS NOT NULL AS "isDemo", m.role,
-       json_build_object('id', h.id, 'name', h.name, 'city', h.city) AS hotel,
+       json_build_object('id', h.id, 'slug', h.slug, 'name', h.name, 'city', h.city) AS hotel,
        (SELECT json_agg(json_build_object('id', x.id, 'name', x.name,
           'role', mx.role) ORDER BY x.name)
         FROM hotel_members mx JOIN hotels x ON x.id = mx.hotel_id

@@ -101,7 +101,7 @@ export function BoardGrid({
                   </div>
                   {days.map((date, index) => {
                     const place = { gridColumn: `${index * 2 + 2} / span 2` };
-                    const look = `row-start-1 h-12 border-l border-border ${date === today ? "bg-[#fdf3f6]" : ""}`;
+                    const look = `row-start-1 h-12 border-l border-border ${date === today ? "bg-tint/45" : ""}`;
                     // С клавиатуры бронь создаётся кнопкой: сотни клеток не обойти.
                     return date < today ? (
                       <span key={date} style={place} className={look} />

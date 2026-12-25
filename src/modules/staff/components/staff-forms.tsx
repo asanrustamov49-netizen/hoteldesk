@@ -1,5 +1,6 @@
 import { ActionForm } from "@/components/shared/action-form";
 import { SelectField } from "@/components/ui/select-field";
+import { PhoneField } from "@/components/ui/phone-field";
 import { TextField } from "@/components/ui/text-field";
 import { roleNames } from "@/modules/auth/roles";
 import { addStaff, newPassword, saveStaff } from "../actions";
@@ -23,12 +24,10 @@ export function AddStaffForm({ hotels }: { hotels: Hotels }) {
   return (
     <ActionForm action={addStaff} submit="Добавить сотрудника">
       <TextField label="Имя" name="name" autoComplete="off" maxLength={80} />
-      <TextField
+      <PhoneField
         label="Телефон"
         name="phone"
-        type="tel"
         autoComplete="off"
-        placeholder="0555 123 456"
       />
       <RoleFields hotels={hotels} />
     </ActionForm>

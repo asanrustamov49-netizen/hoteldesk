@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import { formatPhone } from "@/lib/format/phone";
+import { buttonClass } from "@/components/ui/button";
+import { getPalette } from "@/config/palettes";
 import { addDays, getToday } from "@/lib/dates";
 import { isDemoEnabled } from "@/lib/env/server";
 import { formatNights, formatPeople } from "@/lib/format/stay";
@@ -10,7 +13,12 @@ import { OfferList } from "./offer-list";
 
 type Stay = { from: string; to: string; people: number };
 
-const block = "animate-pulse rounded-3xl bg-[#e2dde0]";
+const stepLooks = [
+  "bg-sun-tint text-sun",
+  "bg-coral-tint text-coral",
+  "bg-leaf-tint text-leaf",
+];
+const block = "animate-pulse rounded-3xl bg-[#d5e0e2]";
 
 function OffersLoading() {
   return (
@@ -26,11 +34,11 @@ export function BookingLoading() {
   return (
     <div role="status" className="flex flex-col gap-8">
       <span className="sr-only">Загружаем гостиницы…</span>
+      <div className={`${block} h-32`} />
       <div className="grid grid-cols-2 gap-3 sm:gap-5">
         <div className={`${block} h-52 sm:h-88`} />
         <div className={`${block} h-52 sm:h-88`} />
       </div>
-      <div className={`${block} h-32`} />
     </div>
   );
 }
@@ -67,15 +75,9 @@ export async function GuestBooking({
   ];
 
   return (
-    <>
-      <section aria-labelledby="hotels" className="flex flex-col gap-4">
-        <h2 id="hotels" className="text-2xl font-bold text-white">
-          Выберите гостиницу
-        </h2>
-        <HotelChoice hotels={hotels} chosen={hotel.slug} stay={stay} />
-      </section>
-      <section aria-labelledby="dates" className="flex flex-col gap-4">
-        <h2 id="dates" className="text-2xl font-bold">
+    <div data-palette={getPalette(hotel.slug)} className="flex flex-col gap-12">
+      <section aria-labelledby="dates" className="rounded-panel shadow-(--float)">
+        <h2 id="dates" className="sr-only">
           Даты и гости
         </h2>
         <StaySearch
@@ -83,13 +85,24 @@ export async function GuestBooking({
           stay={stay}
           min={today}
           error={isPast ? "Эта дата уже прошла, показываем ближайшие." : search.error}
+          end={
+            <a href="#rooms" className={`${buttonClass()} max-lg:col-span-full`}>
+              Показать номера
+            </a>
+          }
         >
           <input type="hidden" name="hotel" value={hotel.slug} />
         </StaySearch>
       </section>
+      <section aria-labelledby="hotels" className="flex flex-col gap-4">
+        <h2 id="hotels" className="text-3xl font-bold">
+          Выберите гостиницу
+        </h2>
+        <HotelChoice hotels={hotels} chosen={hotel.slug} stay={stay} />
+      </section>
       <section aria-labelledby="rooms" className="flex flex-col gap-4">
         <div>
-          <h2 id="rooms" className="text-2xl font-bold">
+          <h2 id="rooms" className="text-3xl font-bold">
             Номера гостиницы «{hotel.name}»
           </h2>
           <p className="text-muted">
@@ -104,15 +117,15 @@ export async function GuestBooking({
         </Suspense>
       </section>
       <section aria-labelledby="steps" className="flex flex-col gap-4">
-        <h2 id="steps" className="text-2xl font-bold">
-          Что будет дальше
+        <h2 id="steps" className="text-3xl font-bold">
+          Как забронировать
         </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {steps.map(([title, text], index) => (
             <li key={title} className="panel flex gap-4 sm:flex-col">
               <span
                 aria-hidden="true"
-                className="grid h-14 w-11 shrink-0 place-items-center rounded-full bg-brass pt-2 text-lg font-bold [background-image:radial-gradient(circle_at_50%_9px,var(--cherry-deep)_3.5px,transparent_4px)]"
+                className={`grid size-12 shrink-0 place-items-center rounded-2xl text-xl font-extrabold ${stepLooks[index]}`}
               >
                 {index + 1}
               </span>
@@ -127,11 +140,11 @@ export async function GuestBooking({
           <p>
             Есть вопрос? Позвоните:{" "}
             <a href={`tel:${hotel.phone}`} className="font-semibold text-cherry underline">
-              {hotel.phone}
+              {formatPhone(hotel.phone)}
             </a>
           </p>
         )}
       </section>
-    </>
+    </div>
   );
 }

@@ -77,7 +77,7 @@ export function BookingWindow({ children }: { children: ReactNode }) {
   return (
     <div
       onClickCapture={catchLink}
-      className="flex-1 lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block"
+      className="desk flex-1 lg:grid lg:grid-cols-[16.5rem_minmax(0,1fr)] print:block"
     >
       {children}
       {asked && (

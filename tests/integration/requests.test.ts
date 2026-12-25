@@ -4,6 +4,7 @@ import { addDays, getToday } from "@/lib/dates";
 import { getPool } from "@/lib/db";
 import type { Actor } from "@/modules/auth/actor";
 import { getBooking } from "@/modules/bookings/server/bookings";
+import { getNoticeKey, listNotices, pickUrgent } from "@/modules/desk/server/notices";
 import { listOffers } from "@/modules/requests/server/offers";
 import {
   acceptRequest,
@@ -126,4 +127,19 @@ test.concurrent("чужая гостиница не видит заявку и �
   expect(await declineRequest(stranger, { id, reason: "-" })).toEqual({ error: "answered" });
   expect(await declineRequest(actor, { id, reason: "Нет мест" })).toEqual({});
   expect(await acceptRequest(actor, id)).toEqual({ error: "answered" });
+});
+
+test.concurrent("уведомление о заявке видит только своя гостиница, после ответа его сменяет заезд", async () => {
+  const id = await findId(await send(await addType(1), { from: day(0), to: day(1) }));
+  const before = await listNotices(actor.hotelId);
+  expect(pickUrgent(before)).toContainEqual(expect.objectContaining({ kind: "request", id }));
+  expect(getNoticeKey(before)).toContain(id);
+  expect(getNoticeKey(before)).not.toContain("Гость");
+  expect(await listNotices(stranger.hotelId)).toEqual([]);
+
+  const booking = (await acceptRequest(actor, id)) as { id: string };
+  const after = await listNotices(actor.hotelId);
+  expect(after.some((notice) => notice.id === id)).toBe(false);
+  expect(after.find((notice) => notice.id === booking.id)?.kind).toBe("arrival");
+  expect(pickUrgent(after).some((notice) => notice.id === booking.id)).toBe(false);
 });
