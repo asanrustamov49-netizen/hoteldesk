@@ -14,6 +14,8 @@ export type FreeRoom = {
   capacity: number;
   price: string;
   isClean: boolean;
+  /** По датам номер свободен, но прошлый гость ещё не выехал. */
+  isLived: boolean;
 };
 
 /** Подсказка для формы. Окончательно решает база при сохранении. */
@@ -24,7 +26,15 @@ export async function findFreeRooms(
 ): Promise<FreeRoom[]> {
   const { rows } = await getPool().query<FreeRoom>(
     `SELECT r.id, r.name, t.name AS "typeName", t.capacity, t.price,
-       r.is_clean AS "isClean"
+       r.is_clean AS "isClean",
+       EXISTS (
+         SELECT 1 FROM room_periods p JOIN bookings b ON b.id = p.booking_id
+         WHERE p.room_id = r.id AND b.status = 'checked_in'
+           AND b.id IS DISTINCT FROM $5::uuid
+           AND upper(p.period) = (SELECT max(upper(n.period)) FROM room_periods n
+                                  WHERE n.booking_id = b.id)
+           AND $2::date = $6::date
+       ) AS "isLived"
      FROM rooms r JOIN room_types t ON t.id = r.type_id
      WHERE r.hotel_id = $1 AND r.is_active AND t.capacity >= $4
        AND NOT EXISTS (
@@ -34,7 +44,7 @@ export async function findFreeRooms(
            -- У ремонта брони нет, он занимает номер всегда.
            AND (p.booking_id IS NULL OR p.booking_id IS DISTINCT FROM $5::uuid))
      ORDER BY t.price, length(r.name), r.name`,
-    [hotelId, search.from, search.to, search.people, ownBookingId],
+    [hotelId, search.from, search.to, search.people, ownBookingId, getToday()],
   );
   return rows;
 }

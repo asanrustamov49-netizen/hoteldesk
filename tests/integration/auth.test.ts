@@ -3,6 +3,7 @@ import { hashPassword } from "@/lib/auth/password";
 import { getPool } from "@/lib/db";
 import { listAudit } from "@/modules/audit/server/audit";
 import { loginAsDemo, loginByPhone } from "@/modules/auth/server/login";
+import { resetDemo } from "@/modules/demo/server/reset";
 import { endSession, findUser, openHotel } from "@/modules/auth/server/sessions";
 
 const db = getPool();
@@ -99,4 +100,30 @@ test("без DEMO_LOGIN демо-вход и открытые демо-сесс�
   vi.stubEnv("DEMO_LOGIN", "");
   expect(await loginAsDemo("admin", null)).toEqual({ error: "wrong" });
   expect(await findUser(token)).toBeNull();
+});
+
+test("A-17: демо восстанавливается только с секретом и не трогает другие гостиницы", async () => {
+  const other = await db.query(
+    "INSERT INTO hotels (slug, name, city, address) VALUES (gen_random_uuid(), 'Своя', '-', '-') RETURNING id",
+  );
+  await db.query("INSERT INTO services (hotel_id, name, price) VALUES ($1, 'Лишняя', 1), ($2, 'Своя', 1)", [
+    archa,
+    other.rows[0].id,
+  ]);
+  expect(await resetDemo("Bearer ")).toBe("forbidden");
+  vi.stubEnv("CRON_SECRET", "secret");
+  expect(await resetDemo(null)).toBe("forbidden");
+  expect(await resetDemo("Bearer wrong")).toBe("forbidden");
+  vi.stubEnv("DEMO_LOGIN", "");
+  expect(await resetDemo("Bearer secret")).toBe("off");
+  vi.stubEnv("DEMO_LOGIN", "true");
+  expect(await resetDemo("Bearer secret")).toBe("done");
+
+  const { rows } = await db.query(
+    `SELECT (SELECT count(*)::int FROM services WHERE name IN ('Лишняя', 'Своя') AND hotel_id IN ($1, $2)) AS services,
+       (SELECT count(DISTINCT status)::int FROM bookings WHERE hotel_id = $1) AS statuses,
+       (SELECT count(*)::int FROM booking_bills WHERE hotel_id = $1 AND balance < 0) AS overpaid`,
+    [archa, other.rows[0].id],
+  );
+  expect(rows[0]).toEqual({ services: 1, statuses: 5, overpaid: 0 });
 });

@@ -69,8 +69,12 @@ export default async function ReportsPage({ searchParams }: PageProps<"/admin/re
               ))}
             </dl>
           </section>
-          <section className="panel overflow-x-auto">
-            <h2 className="text-lg font-semibold">Поступления по дням</h2>
+          <section
+            tabIndex={0}
+            aria-labelledby="takings"
+            className="panel overflow-x-auto"
+          >
+            <h2 id="takings" className="text-lg font-semibold">Поступления по дням</h2>
             {takings.length > 0 ? (
               <table className="mt-2 w-full min-w-md">
                 <thead className="text-sm text-muted">

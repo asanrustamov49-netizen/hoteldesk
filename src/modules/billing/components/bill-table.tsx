@@ -106,7 +106,7 @@ export function BillTable({
         <span>
           {balance > 0 ? "Осталось оплатить" : balance < 0 ? "Вернуть гостю" : "Всё оплачено"}
         </span>
-        <b className="text-2xl tabular-nums">{formatMoney(Math.abs(balance))}</b>
+        <b className="text-xl whitespace-nowrap tabular-nums sm:text-2xl">{formatMoney(Math.abs(balance))}</b>
       </p>
     </div>
   );

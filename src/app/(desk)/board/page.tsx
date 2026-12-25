@@ -47,8 +47,9 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <h1 className="mr-2 text-3xl font-bold">Шахматка</h1>
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <h1 className="text-3xl font-bold">Шахматка</h1>
+        <nav aria-label="Период" className="flex gap-3 max-sm:order-last max-sm:w-full">
         <Link
           href={hrefOf({ from: addDays(from, -7) })}
           aria-label="На неделю назад"
@@ -66,7 +67,8 @@ export default async function BoardPage({ searchParams }: PageProps<"/board">) {
         >
           →
         </Link>
-        <Link href="/bookings/new" className={`${buttonClass()} sm:ml-auto`}>
+        </nav>
+        <Link href="/bookings/new" className={`${buttonClass()} ml-auto`}>
           Новая бронь
         </Link>
       </div>

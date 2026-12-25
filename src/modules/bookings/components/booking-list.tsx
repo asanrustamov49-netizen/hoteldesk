@@ -30,9 +30,12 @@ export function BookingList({
                 {formatDay(line.from)} – {formatDay(line.to)},{" "}
                 {formatNights(line.from, line.to)}
                 {line.status !== "booked" && Number(line.balance) > 0 && (
-                  <span className="font-semibold text-danger">
-                    , долг {formatMoney(line.balance)}
-                  </span>
+                  <>
+                    ,{" "}
+                    <span className="font-semibold whitespace-nowrap text-danger">
+                      долг {formatMoney(line.balance)}
+                    </span>
+                  </>
                 )}
               </span>
             </span>

@@ -44,7 +44,9 @@ export function RoomChoice({
               </span>
               <span className="block text-sm text-muted">
                 {formatMoney(room.price)} за ночь
-                {!room.isClean && ", не убран"}
+                {room.isLived
+                  ? ", гость ещё не выехал"
+                  : !room.isClean && ", не убран"}
               </span>
             </span>
             <span className="font-semibold tabular-nums">

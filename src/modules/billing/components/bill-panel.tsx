@@ -33,6 +33,8 @@ function PaymentForm({
       <RequestKey />
       <div className="grid grid-cols-2 gap-4">
         <TextField
+          // Остаток изменился — подставляется новая сумма.
+          key={amount}
           label="Сумма, сом"
           name="amount"
           inputMode="decimal"

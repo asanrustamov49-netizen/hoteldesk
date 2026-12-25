@@ -45,8 +45,11 @@ export function ActionForm({
     const form = new FormData(event.currentTarget);
     startTransition(async () => {
       const next = await action(form);
-      setResult(next);
-      if (!next.error) setVisit((value) => value + 1);
+      // Сообщение появляется вместе с обновлённой страницей, а не раньше неё.
+      startTransition(() => {
+        setResult(next);
+        if (!next.error) setVisit((value) => value + 1);
+      });
     });
   }
 

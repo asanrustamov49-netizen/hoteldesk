@@ -60,13 +60,13 @@ export function BoardGrid({
   bars: BoardBar[];
 }) {
   const line =
-    "grid grid-cols-[6.5rem_repeat(28,minmax(1.4rem,1fr))] border-t border-border";
+    "grid grid-cols-[7.5rem_repeat(28,minmax(1.4rem,1fr))] border-t border-border";
 
   return (
     <div className="panel overflow-x-auto p-0 max-md:hidden">
-      <div className="min-w-[54rem]">
+      <div className="min-w-[55rem]">
         <div className={`${line} border-t-0`}>
-          <span className="self-center px-4 font-semibold">Номер</span>
+          <span className="self-center px-3 font-semibold">Номер</span>
           {days.map((date) => (
             <div
               key={date}
@@ -84,14 +84,14 @@ export function BoardGrid({
         </div>
         {types.map((type) => (
           <section key={type.id} aria-label={type.name}>
-            <h2 className="border-t border-border bg-canvas px-4 py-1 text-sm font-semibold">
+            <h2 className="border-t border-border bg-canvas px-3 py-1 text-sm font-semibold">
               {type.name}, {formatMoney(type.price)}
             </h2>
             {rooms
               .filter((room) => room.typeId === type.id)
               .map((room) => (
                 <div key={room.id} className={line}>
-                  <div className="sticky left-0 z-2 row-start-1 flex h-12 items-center gap-2 bg-surface px-4 font-bold">
+                  <div className="sticky left-0 z-2 row-start-1 flex h-12 items-center gap-2 bg-surface px-3 font-bold">
                     <span className="truncate">{room.name}</span>
                     {!room.isClean && (
                       <span className="rounded bg-tint px-1 text-xs font-semibold text-cherry-deep">

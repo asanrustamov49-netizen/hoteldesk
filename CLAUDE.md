@@ -15,4 +15,4 @@ CRM для двух гостиниц, портфолио. Next.js App Router, `p
 - Коммиты и внешние сервисы — с согласия владельца, без упоминаний ИИ.
 
 ## Проверки
-`npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` можно запускать одновременно; `npm run build` — после `typecheck`.
+`npm run lint`, `npm run typecheck`, `npm test`, `npm run test:integration` можно запускать одновременно; `npm run build` — после `typecheck`. `npm run test:e2e` — после `build` и не вместе с `test:integration`: база общая.

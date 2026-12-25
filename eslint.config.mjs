@@ -33,7 +33,7 @@ const eslintConfig = defineConfig([
   ),
   restrictImports(["src/lib/**", "src/config/**"], [noApp, noModules]),
   // Override default ignores of eslint-config-next.
-  globalIgnores([
+  globalIgnores(["test-results/**", "playwright-report/**", 
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

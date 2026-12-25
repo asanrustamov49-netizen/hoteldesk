@@ -20,7 +20,7 @@ export async function DeskHeader() {
         <form
           action={switchHotel}
           aria-label="Гостиница"
-          className="flex rounded-control bg-canvas p-1"
+          className="flex max-w-full overflow-x-auto rounded-control bg-canvas p-1"
         >
           {user.hotels.map((hotel) => (
             <button
@@ -28,7 +28,7 @@ export async function DeskHeader() {
               name="hotelId"
               value={hotel.id}
               aria-pressed={hotel.id === user.hotel.id}
-              className="min-h-11 rounded-control px-4 font-medium text-muted aria-pressed:bg-cherry aria-pressed:text-white"
+              className="min-h-11 shrink-0 rounded-control px-4 font-medium text-muted aria-pressed:bg-cherry aria-pressed:text-white"
             >
               {hotel.name}
             </button>
