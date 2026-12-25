@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import { useSearch } from "@/components/shared/use-search";
+import { isTooShort, useSearch } from "@/components/shared/use-search";
 import { Icon, type IconName } from "@/components/ui/icon";
 import { Modal } from "@/components/ui/modal";
 import { sectionsFor } from "@/modules/auth/sections";
@@ -52,15 +52,24 @@ function SearchWindow({ role, onClose }: { role: Role; onClose: () => void }) {
   const [text, setText] = useState("");
   const { found, failed, pending, run } = useSearch(findAnything);
   const box = useRef<HTMLDivElement>(null);
+  const wantsFirst = useRef(false);
   const query = text.trim().toLowerCase();
 
   const pages = [newBooking, ...sectionsFor(role).flatMap(({ links }) => links)]
     .filter(({ name, words }) => `${name} ${words}`.toLowerCase().includes(query))
     .map(({ href, name, icon }) => ({ href, icon, title: name }));
-  const isShort = query.length < 2;
+  const isShort = isTooShort(query);
   const isEmpty = !isShort && !pending && found?.length === 0 && pages.length === 0;
 
+  // Enter нажали раньше, чем пришёл ответ: первая подсказка откроется сама.
+  useEffect(() => {
+    if (pending || !wantsFirst.current) return;
+    wantsFirst.current = false;
+    box.current!.querySelector("a")?.click();
+  }, [pending]);
+
   function type(value: string) {
+    wantsFirst.current = false;
     setText(value);
     run(value);
   }
@@ -71,7 +80,9 @@ function SearchWindow({ role, onClose }: { role: Role; onClose: () => void }) {
     const place = links.indexOf(document.activeElement as HTMLElement);
     if (event.key === "Enter" && place === 0) {
       event.preventDefault();
-      if (!pending) links[1]?.click();
+      if (isShort) return;
+      if (pending) wantsFirst.current = true;
+      else links[1]?.click();
       return;
     }
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];

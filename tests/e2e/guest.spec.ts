@@ -4,6 +4,13 @@ test("гость без входа отправляет заявку, админ
   page,
   browser,
 }) => {
+  const desk = await (await browser.newContext()).newPage();
+  await desk.goto("/");
+  await desk.getByRole("button", { name: "Я администратор" }).click();
+  await desk.waitForURL("**/today");
+  await desk.getByRole("button", { name: "Толкун" }).click();
+  await expect(desk.getByRole("button", { name: "Толкун", pressed: true })).toBeVisible();
+
   await page.goto("/");
   await page.getByRole("link", { name: /Толкун/ }).click();
   await expect(page.getByRole("heading", { name: "Номера гостиницы «Толкун»" })).toBeVisible();
@@ -22,13 +29,9 @@ test("гость без входа отправляет заявку, админ
   await dialog.getByRole("button", { name: "Готово" }).click();
   await expect(dialog).toHaveCount(0);
 
-  const desk = await (await browser.newContext()).newPage();
-  await desk.goto("/");
-  await desk.getByRole("button", { name: "Я администратор" }).click();
-  await desk.waitForURL("**/today");
-  await desk.getByRole("button", { name: "Толкун" }).click();
-  await expect(desk.getByRole("button", { name: "Толкун", pressed: true })).toBeVisible();
-  await desk.getByRole("link", { name: /Новые заявки с сайта/ }).click();
+  // Открытая страница ресепшена узнаёт о заявке сама, без перезагрузки.
+  await desk.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await desk.getByRole("link", { name: "Новая заявка с сайта. Ответить" }).click();
   const request = desk.getByRole("listitem").filter({ hasText: "Гостева Вера" });
   await request.getByRole("button", { name: "Подтвердить" }).click();
   await desk.waitForURL("**/bookings/*");

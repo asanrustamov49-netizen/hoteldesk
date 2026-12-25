@@ -18,4 +18,4 @@ export const guestCardSchema = guestSchema.extend({
     .transform((value) => value || null),
 });
 
-export const searchTextSchema = z.string().trim().min(2).max(100);
+export const searchTextSchema = z.string().trim().min(1).max(100);

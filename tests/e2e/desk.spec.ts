@@ -159,7 +159,7 @@ test("поиск открывает бронь с любой страницы, �
   await dialog.getByRole("searchbox").fill("выручка");
   await expect(dialog.getByRole("link", { name: "Отчёты" })).toBeVisible();
   await dialog.getByRole("searchbox").fill("Омуров");
-  await dialog.getByRole("link").first().click();
+  await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { name: "Омуров Бакыт" })).toBeVisible();
   await expect(dialog).toHaveCount(0);
 

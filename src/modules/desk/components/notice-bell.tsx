@@ -82,11 +82,19 @@ export function NoticeBell({
       >
         {children}
       </div>
-      {fresh > 0 && (
-        <Link key={fresh} href="/requests" role="status" className="toast">
-          Новая заявка с сайта. Ответить
-        </Link>
-      )}
+      <div role="status">
+        {fresh > 0 && (
+          <Link
+            key={fresh}
+            href="/requests"
+            onClick={() => setFresh(0)}
+            onAnimationEnd={() => setFresh(0)}
+            className="toast"
+          >
+            Новая заявка с сайта. Ответить
+          </Link>
+        )}
+      </div>
     </>
   );
 }
