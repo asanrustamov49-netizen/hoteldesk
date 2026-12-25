@@ -6,6 +6,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
 import { DemoLogin } from "@/modules/auth/components/demo-login";
 import { BookingLoading, GuestBooking } from "@/modules/requests/components/guest-booking";
+import { GuestNav } from "@/modules/requests/components/guest-nav";
 import { HeroScene } from "@/modules/requests/components/hero-scene";
 
 export const metadata: Metadata = {
@@ -13,11 +14,6 @@ export const metadata: Metadata = {
   description: "Выберите гостиницу, даты и номер. Заявку подтвердит ресепшен, оплата на месте.",
 };
 
-const links = [
-  ["#hotels", "Гостиницы"],
-  ["#rooms", "Номера и цены"],
-  ["#steps", "Как забронировать"],
-];
 const promises = [
   ["wallet", "Оплата на месте"],
   ["check", "Без регистрации"],
@@ -32,17 +28,7 @@ export default function HomePage({ searchParams }: PageProps<"/">) {
           <Link href="/" className="mr-auto flex min-h-11 items-center">
             <Logo />
           </Link>
-          <nav aria-label="На этой странице" className="hidden md:flex">
-            {links.map(([href, name]) => (
-              <a
-                key={href}
-                href={href}
-                className="inline-flex min-h-11 items-center rounded-xl px-4 font-medium hover:bg-tint hover:text-cherry-deep"
-              >
-                {name}
-              </a>
-            ))}
-          </nav>
+          <GuestNav />
           <Link href="/login" className={`${buttonClass("outline")} max-sm:px-4`}>
             <Icon name="staff" className="size-5 text-cherry" />
             <span>

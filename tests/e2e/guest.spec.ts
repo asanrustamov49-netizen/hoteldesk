@@ -45,3 +45,12 @@ test("гость без входа отправляет заявку, админ
   await desk.getByRole("dialog").getByRole("button", { name: "Отклонить заявку" }).click();
   await expect(desk.getByText("Новых заявок нет.")).toBeVisible();
 });
+
+test("меню гостя плавно прокручивает к разделу и отмечает его", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: /^Забронировать/ }).first()).toBeVisible();
+  const link = page.getByRole("link", { name: "Номера и цены" });
+  await link.click();
+  await expect(link).toHaveAttribute("aria-current", "location");
+  await expect(page.getByRole("heading", { name: /^Номера гостиницы/ })).toBeInViewport();
+});

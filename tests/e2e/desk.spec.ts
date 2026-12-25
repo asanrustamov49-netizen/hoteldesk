@@ -15,6 +15,8 @@ const shown = (page: Page, text: string) =>
   page.getByText(text, { exact: true }).filter({ visible: true });
 
 async function checkPage(page: Page) {
+  // Проверяется готовая страница, а не кадр посреди движения.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   const { violations } = await new AxeBuilder({ page })
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();

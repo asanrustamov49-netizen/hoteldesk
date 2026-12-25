@@ -82,7 +82,7 @@ export function NoticeBell({
       >
         {children}
       </div>
-      <div role="status">
+      <div role="status" className="absolute">
         {fresh > 0 && (
           <Link
             key={fresh}

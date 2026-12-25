@@ -24,7 +24,7 @@ export function SideNav({ role, requests }: { role: Role; requests: number }) {
   const path = usePathname();
 
   return (
-    <nav aria-label="Разделы" className="flex flex-col gap-1.5">
+    <nav aria-label="Разделы" className="sliding flex flex-col gap-1.5">
       {sectionsFor(role).map((group) => (
         <div key={group.name}>
           <p className="px-3 pb-0.5 text-sm font-semibold text-muted">{group.name}</p>
@@ -58,14 +58,14 @@ export function TabBar({ requests }: { requests: number }) {
   return (
     <nav
       aria-label="Разделы"
-      className="fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden print:hidden"
+      className="tab-bar sliding fixed inset-x-0 bottom-0 z-10 flex border-t border-border bg-surface px-1 pb-[env(safe-area-inset-bottom)] [--pill:var(--tint)] lg:hidden print:hidden"
     >
       {links.map(({ href, name, icon }) => (
         <Link
           key={href}
           href={href}
           aria-current={path.startsWith(href) || (href === "/more" && !isDaily) ? "page" : undefined}
-          className="relative flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-xs font-medium text-muted aria-[current]:font-bold aria-[current]:text-cherry"
+          className="relative my-1 flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 rounded-2xl text-xs font-medium text-muted aria-[current]:bg-tint aria-[current]:font-bold aria-[current]:text-cherry"
         >
           <Icon name={icon} className="size-6" />
           {name}

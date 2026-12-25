@@ -6,7 +6,7 @@ export function HotelSwitch({ user, className = "" }: { user: StaffUser; classNa
     <form
       action={switchHotel}
       aria-label="Гостиница"
-      className={`flex min-w-0 rounded-xl bg-canvas p-1 ${className}`}
+      className={`sliding flex min-w-0 rounded-xl bg-canvas p-1 ${className}`}
     >
       {user.hotels.map((hotel) => (
         <button

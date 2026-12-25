@@ -19,7 +19,7 @@ export function HotelChoice({
       {hotels.map(({ slug, name, city, minPrice }) => {
         const isChosen = slug === chosen;
         return (
-          <li key={slug}>
+          <li key={slug} className="rise">
             <Link
               href={{ pathname: "/", query: { hotel: slug, ...stay } }}
               replace

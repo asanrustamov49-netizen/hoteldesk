@@ -31,7 +31,7 @@ export function OfferList({
       {offers.map((offer) => (
         <li
           key={offer.id}
-          className="panel flex flex-col overflow-hidden p-0 sm:flex-row"
+          className="rise panel flex flex-col overflow-hidden p-0 sm:flex-row"
         >
           <RoomScene
             slug={hotel.slug}

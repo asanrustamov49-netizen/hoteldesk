@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { FadeOut } from "@/components/layout/page-transition";
 import { formatPhone } from "@/lib/format/phone";
 import { buttonClass } from "@/components/ui/button";
 import { getPalette } from "@/config/palettes";
@@ -111,7 +112,11 @@ export async function GuestBooking({
         </div>
         <Suspense
           key={`${hotel.id}${stay.from}${stay.to}${stay.people}`}
-          fallback={<OffersLoading />}
+          fallback={
+            <FadeOut>
+              <OffersLoading />
+            </FadeOut>
+          }
         >
           <Offers hotel={hotel} stay={stay} />
         </Suspense>
@@ -122,7 +127,7 @@ export async function GuestBooking({
         </h2>
         <ol className="grid gap-4 sm:grid-cols-3">
           {steps.map(([title, text], index) => (
-            <li key={title} className="panel flex gap-4 sm:flex-col">
+            <li key={title} className="rise panel flex gap-4 sm:flex-col">
               <span
                 aria-hidden="true"
                 className={`grid size-12 shrink-0 place-items-center rounded-2xl text-xl font-extrabold ${stepLooks[index]}`}

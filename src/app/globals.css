@@ -24,6 +24,7 @@
   --leaf-tint: #d9f0e0;
   --border: #c9d1d3;
   --border-strong: #75696f;
+  --glide: cubic-bezier(0.32, 0.72, 0, 1);
   --float: 0 12px 40px rgb(33 23 27 / 0.24);
 }
 
@@ -69,6 +70,12 @@
     scroll-padding-top: 5.5rem;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
     background: var(--canvas);
     color: var(--foreground);
@@ -85,7 +92,7 @@
 
   a,
   button {
-    transition: background-color 150ms, color 150ms, scale 150ms;
+    transition: background-color 150ms, color 150ms, scale 150ms, box-shadow 200ms;
   }
 
   button:active:not(:disabled) {
@@ -222,9 +229,16 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    /* Сообщение о результате живёт на анимации: ему нужны все пять секунд. */
+    :not(.toast),
     ::before,
-    ::backdrop {
+    ::backdrop,
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation-duration: 1ms !important;
+      animation-delay: 0s !important;
+      animation-iteration-count: 1 !important;
       transition-duration: 1ms !important;
     }
   }
@@ -236,6 +250,125 @@
 }
 
 @layer components {
+  /* Старая страница гаснет, новая поднимается на её место. */
+  ::view-transition {
+    pointer-events: none;
+  }
+
+  ::view-transition-old(.page-exit) {
+    animation: fade-out 140ms ease-out both;
+  }
+
+  ::view-transition-new(.page-enter) {
+    animation:
+      fade-in 220ms ease-out 60ms both,
+      rise 340ms var(--glide) 60ms both;
+  }
+
+  /* Шапка и нижнее меню стоят на месте поверх движущейся страницы. */
+  .desk-header {
+    view-transition-name: desk-header;
+  }
+
+  .tab-bar {
+    view-transition-name: tab-bar;
+  }
+
+  ::view-transition-group(desk-header),
+  ::view-transition-group(tab-bar) {
+    z-index: 10;
+    animation: none;
+  }
+
+  ::view-transition-old(desk-header),
+  ::view-transition-old(tab-bar) {
+    display: none;
+  }
+
+  ::view-transition-new(desk-header),
+  ::view-transition-new(tab-bar) {
+    animation: none;
+  }
+
+  @keyframes fade-out {
+    to {
+      opacity: 0;
+    }
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes rise {
+    from {
+      translate: 0 1rem;
+    }
+  }
+
+  /* Карточки поднимаются вслед за прокруткой. Прозрачности нет: текст читается всегда. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .rise {
+        animation: rise-in linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 80%;
+      }
+    }
+  }
+
+  @keyframes rise-in {
+    from {
+      translate: 0 3rem;
+    }
+  }
+
+  /*
+   * Метка скользит к открытому разделу. Пока она в пути, сам раздел прозрачный,
+   * потом закрашивается тем же цветом. Без поддержки якорей он просто закрашен.
+   */
+  @supports (anchor-scope: --current) {
+    .sliding {
+      isolation: isolate;
+      anchor-scope: --current;
+    }
+
+    .sliding:not(.fixed) {
+      position: relative;
+    }
+
+    .sliding :is(a, button) {
+      transition: color 150ms, scale 150ms;
+    }
+
+    .sliding :is([aria-current], [aria-pressed="true"]) {
+      anchor-name: --current;
+      box-shadow: none;
+      transition: color 150ms 100ms, scale 150ms;
+      animation: settle 380ms;
+    }
+
+    .sliding:has([aria-current], [aria-pressed="true"])::before {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      position-anchor: --current;
+      inset: anchor(top) anchor(right) anchor(bottom) anchor(left);
+      border-radius: 0.75rem;
+      background: var(--pill, var(--cherry));
+      transition: inset 360ms var(--glide), background-color 360ms;
+    }
+  }
+
+  @keyframes settle {
+    from,
+    99% {
+      background-color: transparent;
+    }
+  }
+
   .panel {
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
