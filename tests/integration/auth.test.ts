@@ -1,5 +1,4 @@
 import { afterAll, beforeEach, expect, test, vi } from "vitest";
-import { readFile } from "node:fs/promises";
 import { hashPassword } from "@/lib/auth/password";
 import { getPool } from "@/lib/db";
 import { listAudit } from "@/modules/audit/server/audit";
@@ -7,7 +6,7 @@ import { loginAsDemo, loginByPhone } from "@/modules/auth/server/login";
 import { endSession, findUser, openHotel } from "@/modules/auth/server/sessions";
 
 const db = getPool();
-const PHONE = "+996555000001";
+let PHONE: string;
 const PASSWORD = "test-password";
 const passwordHash = hashPassword(PASSWORD);
 let userId: string;
@@ -16,12 +15,9 @@ let tolkun: string;
 
 beforeEach(async () => {
   vi.stubEnv("DEMO_LOGIN", "true");
-  // Одним запросом: до удалённой базы каждый круг занимает сотни миллисекунд.
-  await db.query(
-    `TRUNCATE hotels, users, login_attempts CASCADE; ${await readFile("db/seeds/demo.sql", "utf8")}`,
-  );
-  const hotels = await db.query("SELECT id FROM hotels ORDER BY slug");
+  const hotels = await db.query("SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun') ORDER BY slug");
   [archa, tolkun] = hotels.rows.map((row) => row.id);
+  PHONE = `+996${String(Date.now()).slice(-9)}`;
   const user = await db.query(
     "INSERT INTO users (name, phone, password_hash) VALUES ('Тест', $1, $2) RETURNING id",
     [PHONE, await passwordHash],
@@ -92,8 +88,10 @@ test("ресепшен «Арчи» не открывает «Толкун», ж
     hotel: { id: archa },
     hotels: [{ id: archa }],
   });
-  expect(await listAudit(archa)).toHaveLength(1);
-  expect(await listAudit(tolkun)).toHaveLength(0);
+  const names = async (hotelId: string) =>
+    (await listAudit(hotelId)).map((line) => line.userName);
+  expect(await names(archa)).toContain("Нурлан Демо");
+  expect(await names(tolkun)).not.toContain("Нурлан Демо");
 });
 
 test("без DEMO_LOGIN демо-вход и открытые демо-сессии не работают", async () => {

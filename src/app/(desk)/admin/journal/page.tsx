@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
 import { formatMoment } from "@/lib/format/date";
+import { auditNames } from "@/modules/audit/actions-list";
 import { listAudit } from "@/modules/audit/server/audit";
 import { requireAdmin } from "@/modules/auth/server/current-user";
 
 export const metadata: Metadata = { title: "Журнал" };
-
-const actionNames = { login: "Вход в систему" };
 
 export default async function JournalPage() {
   const { hotel } = await requireAdmin();
@@ -26,8 +25,10 @@ export default async function JournalPage() {
               <time dateTime={line.at.toISOString()} className="w-36 tabular-nums text-muted">
                 {formatMoment(line.at)}
               </time>
-              <span className="font-medium">{actionNames[line.action]}</span>
-              <span>{line.userName}</span>
+              <span className="font-medium">{auditNames[line.action]}</span>
+              {line.subject && <span>{line.subject}</span>}
+              <span className="text-muted">{line.userName}</span>
+              {line.reason && <span>Причина: {line.reason}</span>}
             </li>
           ))}
         </ul>

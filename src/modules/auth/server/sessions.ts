@@ -39,11 +39,7 @@ export async function startSession(userId: string): Promise<string | null> {
     );
     if (!rows[0]) return null;
 
-    await writeAudit(client, {
-      hotelId: rows[0].hotelId,
-      userId,
-      action: "login",
-    });
+    await writeAudit(client, { hotelId: rows[0].hotelId, userId }, "login");
     return token;
   });
 }
