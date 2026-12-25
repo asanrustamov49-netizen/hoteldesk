@@ -1,0 +1,44 @@
+{
+  "name": "hoteldesk",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "vitest run --project unit",
+    "test:integration": "node --env-file-if-exists=.env.test.local node_modules/vitest/vitest.mjs run --project integration",
+    "db:migrate": "node --env-file=.env.local node_modules/node-pg-migrate/bin/node-pg-migrate.js up -m db/migrations -d DATABASE_URL_UNPOOLED",
+    "db:create": "node node_modules/node-pg-migrate/bin/node-pg-migrate.js create -m db/migrations -j sql --migration-filename-format utc",
+    "db:seed": "node --env-file=.env.local scripts/seed-demo.mjs",
+    "admin:create": "node --env-file=.env.local scripts/create-admin.mts"
+  },
+  "dependencies": {
+    "@vercel/functions": "^4.0.8",
+    "next": "16.5.3",
+    "pg": "^8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sass": "^1.109.0",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "^20",
+    "@types/pg": "^8.23.1",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "node-pg-migrate": "^9.0.1",
+    "tailwindcss": "4.3.3",
+    "typescript": "^5",
+    "vitest": "^4.1.12"
+  }
+}

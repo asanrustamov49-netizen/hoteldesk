@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Вишнёвый и латунь ключа от номера. Предварительно: решение D-08 в ТЗ. */
+:root {
+  color-scheme: light;
+  --canvas: #f2f3f6;
+  --surface: #ffffff;
+  --tint: #fbe8ee;
+  --foreground: #21171b;
+  --muted: #5f545a;
+  --cherry: #96193f;
+  --cherry-deep: #640e29;
+  --on-cherry: #f6cfda;
+  --brass: #f5b83d;
+  --brass-deep: #e7a51f;
+  --danger: #b42318;
+  --border: #dcdce2;
+  --border-strong: #80757b;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-tint: var(--tint);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-cherry: var(--cherry);
+  --color-cherry-deep: var(--cherry-deep);
+  --color-on-cherry: var(--on-cherry);
+  --color-brass: var(--brass);
+  --color-brass-deep: var(--brass-deep);
+  --color-danger: var(--danger);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --font-sans: var(--font-onest), Arial, sans-serif;
+  --radius-control: 0.625rem;
+  --radius-panel: 1.25rem;
+}
+
+@layer base {
+  body {
+    background: var(--canvas);
+    color: var(--foreground);
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+
+  a,
+  button {
+    transition: background-color 150ms, color 150ms;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cherry);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .page-width {
+    width: 100%;
+    max-width: 80rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+}
