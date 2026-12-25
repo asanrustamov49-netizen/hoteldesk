@@ -8,10 +8,13 @@ const looks = {
 
 type ButtonProps = ComponentProps<"button"> & { look?: keyof typeof looks };
 
+export const buttonClass = (look: keyof typeof looks = "main") =>
+  `inline-flex min-h-12 items-center justify-center rounded-control px-5 font-semibold whitespace-nowrap disabled:opacity-60 ${looks[look]}`;
+
 export function Button({ look = "main", className = "", ...props }: ButtonProps) {
   return (
     <button
-      className={`min-h-12 rounded-control px-5 font-semibold disabled:opacity-60 ${looks[look]} ${className}`}
+      className={`${buttonClass(look)} ${className}`}
       {...props}
     />
   );

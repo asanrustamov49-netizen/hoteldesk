@@ -1,16 +1,18 @@
 import { z } from "zod";
 import { normalizePhone } from "@/lib/format/phone";
 
+export const phoneSchema = z.string().transform((value, context) => {
+  const phone = normalizePhone(value);
+  if (phone) return phone;
+  context.addIssue({
+    code: "custom",
+    message: "Введите номер, например 0555 123 456",
+  });
+  return z.NEVER;
+});
+
 export const loginSchema = z.object({
-  phone: z.string().transform((value, context) => {
-    const phone = normalizePhone(value);
-    if (phone) return phone;
-    context.addIssue({
-      code: "custom",
-      message: "Введите номер, например 0555 123 456",
-    });
-    return z.NEVER;
-  }),
+  phone: phoneSchema,
   password: z.string().min(1, "Введите пароль").max(200, "Слишком длинный пароль"),
 });
 

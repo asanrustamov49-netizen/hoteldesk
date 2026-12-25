@@ -1,5 +1,12 @@
 /** Брелок от номера: овал с отверстием, внутри буква H. */
-export function Logo({ light = false }: { light?: boolean }) {
+export function Logo({
+  light = false,
+  compact = false,
+}: {
+  light?: boolean;
+  /** На телефоне остаётся только знак. */
+  compact?: boolean;
+}) {
   return (
     <span className="inline-flex items-center gap-2 text-xl font-bold tracking-tight">
       <svg viewBox="0 0 24 36" className="h-9 w-6" aria-hidden="true">
@@ -15,7 +22,7 @@ export function Logo({ light = false }: { light?: boolean }) {
           className={light ? "stroke-cherry-deep" : "stroke-brass"}
         />
       </svg>
-      HotelDesk
+      <span className={compact ? "max-lg:hidden" : ""}>HotelDesk</span>
     </span>
   );
 }

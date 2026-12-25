@@ -26,7 +26,7 @@ let rooms: string[];
 let lux: string;
 let nextRoom = 0;
 
-/** Каждому тесту свой номер, поэтому они не мешают друг другу. */
+/** Каждому тесту свой номер, поэтому они идут одновременно. */
 const takeRoom = () => rooms[nextRoom++];
 
 beforeAll(async () => {
@@ -77,7 +77,7 @@ async function booked(result: ReturnType<typeof book>): Promise<string> {
   return value.id;
 }
 
-test("A-1: из одновременных броней одного номера сохраняется ровно одна", async () => {
+test.concurrent("A-1: из одновременных броней одного номера сохраняется ровно одна", async () => {
   const room = takeRoom();
   const results = await Promise.all([
     book(room, 1, 4),
@@ -91,7 +91,7 @@ test("A-1: из одновременных броней одного номер�
   );
 });
 
-test("A-1: пересечение запрещает сама база, без проверок в коде", async () => {
+test.concurrent("A-1: пересечение запрещает сама база, без проверок в коде", async () => {
   const room = takeRoom();
   await booked(book(room, 1, 4));
   await expect(
@@ -103,17 +103,21 @@ test("A-1: пересечение запрещает сама база, без �
   ).rejects.toMatchObject({ code: "23P01" });
 });
 
-test("A-2: выезд и заезд в один день", async () => {
+test.concurrent("A-2: выезд и заезд в один день", async () => {
   const room = takeRoom();
   await booked(book(room, 1, 3));
   await booked(book(room, 3, 5));
 });
 
-test("A-3: бронь и ремонт не накладываются", async () => {
+test.concurrent("A-3: бронь и ремонт не накладываются", async () => {
   const room = takeRoom();
   const repair = { roomId: room, from: day(1), to: day(3), reason: "Душ" };
   expect(await startRepair(actor, repair)).toEqual({});
   expect(await book(room, 2, 4)).toEqual({ error: "busy" });
+  const free = (from: number, to: number) =>
+    findFreeRooms(actor.hotelId, { from: day(from), to: day(to), people: 1 });
+  expect((await free(2, 4)).some(({ id }) => id === room)).toBe(false);
+  expect((await free(3, 4)).some(({ id }) => id === room)).toBe(true);
   await booked(book(room, 3, 4));
   expect(await startRepair(actor, { ...repair, from: day(3), to: day(5) })).toEqual({
     error: "busy",
@@ -123,7 +127,7 @@ test("A-3: бронь и ремонт не накладываются", async ()
   await booked(book(room, 1, 3));
 });
 
-test("A-4 и A-5: отмена освобождает даты, повторная отклоняется", async () => {
+test.concurrent("A-4 и A-5: отмена освобождает даты, повторная отклоняется", async () => {
   const room = takeRoom();
   const id = await booked(book(room, 1, 4));
   expect(await cancelBooking(actor, id, "Передумал")).toEqual({ id });
@@ -134,7 +138,7 @@ test("A-4 и A-5: отмена освобождает даты, повторна
   await booked(book(room, 1, 4));
 });
 
-test("A-9 и A-10: повтор не создаёт вторую бронь, отказ не оставляет гостя", async () => {
+test.concurrent("A-9 и A-10: повтор не создаёт вторую бронь, отказ не оставляет гостя", async () => {
   const room = takeRoom();
   const key = randomUUID();
   const name = `Повтор ${key}`;
@@ -154,7 +158,7 @@ test("A-9 и A-10: повтор не создаёт вторую бронь, о�
   expect(await searchGuests(actor.hotelId, refused)).toHaveLength(0);
 });
 
-test("A-11: новая цена не меняет бронь; смена категории берёт её цену", async () => {
+test.concurrent("A-11: новая цена не меняет бронь; смена категории берёт её цену", async () => {
   const id = await booked(book(takeRoom(), 1, 3));
   await setTypePrice(actor, standard, "3500");
   expect(await getBooking(actor.hotelId, id)).toMatchObject({ total: "6000.00" });
@@ -166,7 +170,7 @@ test("A-11: новая цена не меняет бронь; смена кат�
   expect(await getBooking(actor.hotelId, id)).toMatchObject({ total: "27000.00" });
 });
 
-test("A-6: перенос на занятые даты не меняет бронь", async () => {
+test.concurrent("A-6: перенос на занятые даты не меняет бронь", async () => {
   const room = takeRoom();
   await booked(book(room, 5, 8));
   const id = await booked(book(room, 1, 3));
@@ -176,7 +180,7 @@ test("A-6: перенос на занятые даты не меняет бро�
   expect(await getBooking(actor.hotelId, id)).toMatchObject({ from: day(1), to: day(3) });
 });
 
-test("правила: прошлое, вместимость, вывод занятого номера", async () => {
+test.concurrent("правила: прошлое, вместимость, вывод занятого номера", async () => {
   const room = takeRoom();
   expect(await book(room, -1, 2)).toEqual({ error: "past" });
   expect(await book(room, 1, 2, { people: 3 })).toEqual({ error: "capacity" });
@@ -187,7 +191,7 @@ test("правила: прошлое, вместимость, вывод зан�
   expect(await book(room, 1, 2)).toEqual({ error: "missing" });
 });
 
-test("A-19: другая гостиница не видит и не меняет чужое", async () => {
+test.concurrent("A-19: другая гостиница не видит и не меняет чужое", async () => {
   const room = takeRoom();
   const id = await booked(book(room, 1, 3));
   const own = await getBooking(actor.hotelId, id);

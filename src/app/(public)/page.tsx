@@ -10,7 +10,7 @@ export default function HomePage() {
         <h1 className="text-3xl font-bold">Две гостиницы, одна стойка</h1>
         <p className="text-lg text-muted">{siteConfig.description}</p>
         <p className="text-sm text-muted">
-          Учебный проект в разработке: готов вход, брони появятся следующими.
+          Учебный проект в разработке: готовы номера, гости и брони, следующими будут заселение и счёт.
         </p>
       </div>
       <Suspense>

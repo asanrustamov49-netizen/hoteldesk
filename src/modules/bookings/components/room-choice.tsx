@@ -1,0 +1,58 @@
+import { countNights } from "@/lib/dates";
+import { formatMoney } from "@/lib/format/money";
+import { formatNights } from "@/lib/format/stay";
+import type { StaySearchInput } from "../search";
+import type { FreeRoom } from "../server/periods";
+
+/** Свободные номера с ценой за всё проживание. */
+export function RoomChoice({
+  rooms,
+  stay,
+  chosenId,
+}: {
+  rooms: FreeRoom[];
+  stay: StaySearchInput;
+  chosenId?: string;
+}) {
+  const nights = countNights(stay.from, stay.to);
+
+  return (
+    <fieldset>
+      <input type="hidden" name="from" value={stay.from} />
+      <input type="hidden" name="to" value={stay.to} />
+      <input type="hidden" name="people" value={stay.people} />
+      <legend className="mb-3 text-lg font-semibold">
+        Свободные номера на {formatNights(stay.from, stay.to)}
+      </legend>
+      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        {rooms.map((room) => (
+          <label
+            key={room.id}
+            className="flex cursor-pointer items-center gap-3 rounded-control border border-border-strong p-3 has-checked:border-cherry has-checked:bg-tint has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-cherry"
+          >
+            <input
+              type="radio"
+              name="roomId"
+              value={room.id}
+              defaultChecked={room.id === chosenId}
+              required
+              className="size-5 accent-cherry"
+            />
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">
+                {room.name}, {room.typeName}
+              </span>
+              <span className="block text-sm text-muted">
+                {formatMoney(room.price)} за ночь
+                {!room.isClean && ", не убран"}
+              </span>
+            </span>
+            <span className="font-semibold tabular-nums">
+              {formatMoney(Number(room.price) * nights)}
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+  );
+}

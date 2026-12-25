@@ -35,7 +35,6 @@ export type FreeRoom = {
   typeName: string;
   capacity: number;
   price: string;
-  total: string;
   isClean: boolean;
 };
 
@@ -47,14 +46,15 @@ export async function findFreeRooms(
 ): Promise<FreeRoom[]> {
   const { rows } = await getPool().query<FreeRoom>(
     `SELECT r.id, r.name, t.name AS "typeName", t.capacity, t.price,
-       t.price * ($3::date - $2::date) AS total, r.is_clean AS "isClean"
+       r.is_clean AS "isClean"
      FROM rooms r JOIN room_types t ON t.id = r.type_id
      WHERE r.hotel_id = $1 AND r.is_active AND t.capacity >= $4
        AND NOT EXISTS (
          SELECT 1 FROM room_periods p
          WHERE p.room_id = r.id AND p.holds_room
            AND p.period && daterange($2::date, $3::date)
-           AND p.booking_id IS DISTINCT FROM $5::uuid)
+           -- У ремонта брони нет, он занимает номер всегда.
+           AND (p.booking_id IS NULL OR p.booking_id IS DISTINCT FROM $5::uuid))
      ORDER BY t.price, length(r.name), r.name`,
     [hotelId, search.from, search.to, search.people, ownBookingId],
   );

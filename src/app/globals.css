@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Вишнёвый и латунь ключа от номера. Предварительно: решение D-08 в ТЗ. */
+/* Вишнёвый и латунь ключа от номера: решение D-08 в ТЗ. */
 :root {
   color-scheme: light;
   --canvas: #f2f3f6;
@@ -64,6 +64,21 @@
 }
 
 @layer components {
+  .panel {
+    border: 1px solid var(--border);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+    padding: 1.25rem;
+  }
+
+  .field {
+    min-height: 3rem;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-control);
+    background: var(--surface);
+    padding-inline: 1rem;
+  }
+
   .page-width {
     width: 100%;
     max-width: 80rem;

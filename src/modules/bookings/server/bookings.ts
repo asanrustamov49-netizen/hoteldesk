@@ -45,12 +45,17 @@ export const BOOKINGS_PER_PAGE = 20;
 
 export async function listBookings(
   hotelId: string,
-  { status, page }: { status: BookingStatus | null; page: number },
+  {
+    status,
+    date,
+    page,
+  }: { status: BookingStatus | null; date: string | null; page: number },
 ) {
   const { rows } = await getPool().query<BookingLine>(
     `${select} AND ($2::text IS NULL OR b.status = $2)
-     ORDER BY s.from DESC, b.number DESC LIMIT $3 OFFSET $4`,
-    [hotelId, status, BOOKINGS_PER_PAGE + 1, (page - 1) * BOOKINGS_PER_PAGE],
+       AND ($3::date IS NULL OR $3::date BETWEEN s.from AND s.to)
+     ORDER BY s.from DESC, b.number DESC LIMIT $4 OFFSET $5`,
+    [hotelId, status, date, BOOKINGS_PER_PAGE + 1, (page - 1) * BOOKINGS_PER_PAGE],
   );
   return {
     bookings: rows.slice(0, BOOKINGS_PER_PAGE),
