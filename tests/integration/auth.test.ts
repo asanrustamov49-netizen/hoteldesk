@@ -9,19 +9,22 @@ import { endSession, findUser, openHotel } from "@/modules/auth/server/sessions"
 const db = getPool();
 const PHONE = "+996555000001";
 const PASSWORD = "test-password";
+const passwordHash = hashPassword(PASSWORD);
 let userId: string;
 let archa: string;
 let tolkun: string;
 
 beforeEach(async () => {
   vi.stubEnv("DEMO_LOGIN", "true");
-  await db.query("TRUNCATE hotels, users, login_attempts CASCADE");
-  await db.query(await readFile("db/seeds/demo.sql", "utf8"));
+  // Одним запросом: до удалённой базы каждый круг занимает сотни миллисекунд.
+  await db.query(
+    `TRUNCATE hotels, users, login_attempts CASCADE; ${await readFile("db/seeds/demo.sql", "utf8")}`,
+  );
   const hotels = await db.query("SELECT id FROM hotels ORDER BY slug");
   [archa, tolkun] = hotels.rows.map((row) => row.id);
   const user = await db.query(
     "INSERT INTO users (name, phone, password_hash) VALUES ('Тест', $1, $2) RETURNING id",
-    [PHONE, await hashPassword(PASSWORD)],
+    [PHONE, await passwordHash],
   );
   userId = user.rows[0].id;
   await db.query(

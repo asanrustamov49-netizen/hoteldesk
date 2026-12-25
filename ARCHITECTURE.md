@@ -25,7 +25,7 @@ hoteldesk/
 │   ├── app/
 │   │   ├── (public)/        # главная и вход
 │   │   ├── (desk)/          # today, board, bookings, guests, rooms, services
-│   │   ├── (admin)/admin/   # reports, staff, settings, journal
+│   │   │   └── admin/       # reports, staff, settings, journal
 │   │   ├── api/             # подсказки поиска, восстановление демо
 │   │   ├── layout.tsx
 │   │   ├── not-found.tsx
