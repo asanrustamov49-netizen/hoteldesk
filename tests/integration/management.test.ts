@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { afterAll, beforeEach, expect, test } from "vitest";
 import { addDays, getToday } from "@/lib/dates";
 import { getPool } from "@/lib/db";
+import { listAudit } from "@/modules/audit/server/audit";
 import type { Actor } from "@/modules/auth/actor";
 import { loginByPhone } from "@/modules/auth/server/login";
 import { findUser } from "@/modules/auth/server/sessions";
@@ -60,6 +61,11 @@ test("A-16: новый сотрудник входит, отключение и 
   const next = (await enter(changed.password))!;
   expect(await changeStaff(admin, user.id, { roles: person.roles, isActive: false })).toEqual({});
   expect(await findUser(next)).toBeNull();
+  const { lines } = await listAudit(first, { entityId: user.id });
+  expect(lines[0].changes).toEqual({
+    role: ["reception", "reception"],
+    canEnter: [true, false],
+  });
   expect(await enter(changed.password)).toBeNull();
 });
 

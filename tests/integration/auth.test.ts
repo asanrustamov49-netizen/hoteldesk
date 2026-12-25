@@ -110,6 +110,10 @@ test("A-17: демо восстанавливается только с секр
     archa,
     other.rows[0].id,
   ]);
+  await db.query(
+    "INSERT INTO hotel_members SELECT id, $1, 'admin' FROM users WHERE demo_role = 'admin'",
+    [other.rows[0].id],
+  );
   expect(await resetDemo("Bearer ")).toBe("forbidden");
   vi.stubEnv("CRON_SECRET", "secret");
   expect(await resetDemo(null)).toBe("forbidden");
@@ -126,4 +130,16 @@ test("A-17: демо восстанавливается только с секр
     [archa, other.rows[0].id],
   );
   expect(rows[0]).toEqual({ services: 1, statuses: 5, overpaid: 0 });
+
+  // Демо-сотрудник не должен попасть в настоящую гостиницу той же базы.
+  const members = await db.query(
+    `SELECT u.demo_role AS role, h.slug FROM hotel_members m
+     JOIN users u ON u.id = m.user_id JOIN hotels h ON h.id = m.hotel_id
+     WHERE u.demo_role IS NOT NULL ORDER BY 1, 2`,
+  );
+  expect(members.rows).toEqual([
+    { role: "admin", slug: "archa" },
+    { role: "admin", slug: "tolkun" },
+    { role: "reception", slug: "archa" },
+  ]);
 });

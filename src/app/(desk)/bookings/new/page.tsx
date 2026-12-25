@@ -11,6 +11,7 @@ import { uuidSchema } from "@/modules/bookings/schemas";
 import { readSearch } from "@/modules/bookings/search";
 import { findFreeRooms } from "@/modules/bookings/server/periods";
 import { GuestPicker } from "@/modules/guests/components/guest-picker";
+import { listTypes } from "@/modules/rooms/server/rooms";
 import { getGuest } from "@/modules/guests/server/guests";
 
 export const metadata: Metadata = { title: "Новая бронь" };
@@ -27,10 +28,14 @@ export default async function NewBookingPage({
     people: 1,
   });
   const guestId = uuidSchema.safeParse(params.guest).data;
-  const [rooms, guest] = await Promise.all([
+  const typeId = uuidSchema.safeParse(params.type).data;
+  const [free, types, guest] = await Promise.all([
     findFreeRooms(hotel.id, stay),
+    listTypes(hotel.id),
     guestId ? getGuest(hotel.id, guestId) : null,
   ]);
+  const type = types.find(({ id }) => id === typeId);
+  const rooms = type ? free.filter(({ typeName }) => typeName === type.name) : free;
 
   return (
     <div className="flex flex-col gap-6">
@@ -41,6 +46,8 @@ export default async function NewBookingPage({
         min={today}
         error={error}
         guestId={guest?.id}
+        types={types}
+        typeId={type?.id}
       />
       {rooms.length > 0 ? (
         <div className="panel">
@@ -73,8 +80,8 @@ export default async function NewBookingPage({
         </div>
       ) : (
         <p className="text-muted">
-          На эти даты нет свободных номеров для стольких гостей. Измените даты
-          или разделите группу на несколько броней.
+          На эти даты нет подходящих свободных номеров. Измените даты или
+          категорию либо разделите группу на несколько броней.
         </p>
       )}
     </div>

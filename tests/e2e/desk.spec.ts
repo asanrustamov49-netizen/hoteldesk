@@ -1,5 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { Client } from "pg";
+import { hashPassword } from "../../src/lib/auth/password";
 
 async function enter(page: Page, name: string) {
   await page.goto("/");
@@ -132,6 +134,51 @@ test("ресепшен не видит управление, гость с ул�
   await expect(page).toHaveURL(/login/);
   await enter(page, "Я на ресепшене");
   await expect(page.getByRole("link", { name: "Управление" })).toHaveCount(0);
-  await page.goto("/admin/reports");
-  await expect(page.getByRole("heading", { name: "Отчёты" })).toHaveCount(0);
+  for (const section of ["reports", "staff", "settings", "journal"]) {
+    await page.goto(`/admin/${section}`);
+    await page.waitForURL("**/today");
+  }
+});
+
+test("администратор создаёт сотрудника, и тот входит с показанным паролем", async ({
+  page,
+  browser,
+}) => {
+  const phone = () => `+996700${Math.random().toFixed(6).slice(2)}`;
+  const [adminPhone, staffPhone] = [phone(), phone()];
+  const db = new Client(process.env.DATABASE_URL_UNPOOLED);
+  await db.connect();
+  await db.query(
+    `WITH u AS (INSERT INTO users (name, phone, password_hash) VALUES ('Админ', $1, $2) RETURNING id)
+     INSERT INTO hotel_members SELECT u.id, h.id, 'admin' FROM u, hotels h WHERE h.slug = 'archa'`,
+    [adminPhone, await hashPassword("e2e-only-password")],
+  );
+  await db.end();
+
+  const signIn = async (target: Page, login: string, password: string) => {
+    await target.goto("/login");
+    await target.getByLabel("Телефон").fill(login);
+    await target.getByLabel("Пароль").fill(password);
+    await target.getByRole("button", { name: "Войти", exact: true }).click();
+    await target.waitForURL("**/today");
+  };
+  await signIn(page, adminPhone, "e2e-only-password");
+  await page.goto("/admin/staff");
+  const form = page.locator("form", {
+    has: page.getByRole("button", { name: "Добавить сотрудника" }),
+  });
+  await form.getByLabel("Имя").fill("Новый Сотрудник");
+  await form.getByLabel("Телефон").fill(staffPhone);
+  await form.getByLabel("Арча").selectOption("reception");
+  await form.getByRole("button").click();
+  await expect(form.getByRole("status")).toContainText("Пароль:");
+  await expect(page.getByText("Новый Сотрудник").first()).toBeVisible();
+  await page.locator("summary").first().click();
+  await checkPage(page);
+  const text = await form.getByRole("status").innerText();
+  const password = text.match(/Пароль: (\S+)\./)![1];
+
+  const other = await (await browser.newContext()).newPage();
+  await signIn(other, staffPhone, password);
+  await expect(other.getByRole("button", { name: "Арча" })).toBeVisible();
 });

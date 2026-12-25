@@ -104,6 +104,14 @@ async function keepAdmins(client: PoolClient, hotels: string[]) {
 
 export type Roles = Record<string, Role | null>;
 
+async function readRoles(client: PoolClient, userId: string): Promise<Roles> {
+  const { rows } = await client.query<{ hotelId: string; role: Role }>(
+    `SELECT hotel_id AS "hotelId", role FROM hotel_members WHERE user_id = $1`,
+    [userId],
+  );
+  return Object.fromEntries(rows.map(({ hotelId, role }) => [hotelId, role]));
+}
+
 async function setRoles(client: PoolClient, own: string[], userId: string, roles: Roles) {
   for (const hotelId of own) {
     const role = roles[hotelId] ?? null;
@@ -139,7 +147,14 @@ export async function createStaff(
       );
       if (!rows[0]) throw new StaffRefusal("phone");
       await setRoles(client, own, rows[0].id, roles);
-      await writeAudit(client, actor, "staff.create", { entityId: rows[0].id });
+      for (const hotelId of own) {
+        const role = roles[hotelId];
+        if (!role) continue;
+        await writeAudit(client, { ...actor, hotelId }, "staff.create", {
+          entityId: rows[0].id,
+          changes: { role },
+        });
+      }
       return { password };
     }),
   );
@@ -155,6 +170,7 @@ export async function changeStaff(
     withTransaction(async (client) => {
       const own = await lockOwnHotels(client, actor);
       const hotels = await lockMember(client, actor, id);
+      const before = await readRoles(client, id);
       const { rows } = await client.query<{ isActive: boolean }>(
         `SELECT is_active AS "isActive" FROM users WHERE id = $1`,
         [id],
@@ -168,7 +184,17 @@ export async function changeStaff(
       if (!isActive) await client.query("DELETE FROM sessions WHERE user_id = $1", [id]);
       await setRoles(client, own, id, roles);
       await keepAdmins(client, own);
-      await writeAudit(client, actor, "staff.change", { entityId: id });
+      // Запись — в журнал каждой гостиницы, которой касается изменение.
+      for (const hotelId of own) {
+        const role = [before[hotelId] ?? null, roles[hotelId] ?? null];
+        const canEnter = [rows[0].isActive, isActive];
+        const isMember = role[0] || role[1];
+        if (role[0] === role[1] && !(isMember && canEnter[0] !== canEnter[1])) continue;
+        await writeAudit(client, { ...actor, hotelId }, "staff.change", {
+          entityId: id,
+          changes: { role, canEnter },
+        });
+      }
       return {};
     }),
   );

@@ -12,6 +12,8 @@ const fieldNames: Record<string, string> = {
   amount: "Сумма",
   method: "Способ",
   isActive: "Доступна",
+  role: "Роль",
+  canEnter: "Может входить",
   name: "Название",
   city: "Город",
   address: "Адрес",
@@ -23,6 +25,8 @@ const valueNames: Record<string, string> = {
   cash: "наличные",
   card: "карта",
   transfer: "перевод",
+  admin: "администратор",
+  reception: "ресепшен",
   true: "да",
   false: "нет",
 };

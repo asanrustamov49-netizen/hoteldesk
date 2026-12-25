@@ -31,9 +31,10 @@ export async function findFreeRooms(
          SELECT 1 FROM room_periods p JOIN bookings b ON b.id = p.booking_id
          WHERE p.room_id = r.id AND b.status = 'checked_in'
            AND b.id IS DISTINCT FROM $5::uuid
-           AND upper(p.period) = (SELECT max(upper(n.period)) FROM room_periods n
-                                  WHERE n.booking_id = b.id)
-           AND $2::date = $6::date
+           AND $2::date = $6::date AND lower(p.period) <= $6::date
+           AND NOT EXISTS (
+             SELECT 1 FROM room_periods n WHERE n.booking_id = b.id
+               AND n.period > p.period AND lower(n.period) <= $6::date)
        ) AS "isLived"
      FROM rooms r JOIN room_types t ON t.id = r.type_id
      WHERE r.hotel_id = $1 AND r.is_active AND t.capacity >= $4

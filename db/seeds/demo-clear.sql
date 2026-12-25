@@ -11,6 +11,9 @@ DELETE FROM rooms WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa
 DELETE FROM room_types WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));
 DELETE FROM audit_log WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));
 
+-- Доступ демо-сотрудников demo.sql выдаст заново, только к двум гостиницам.
+DELETE FROM hotel_members WHERE user_id IN (SELECT id FROM users WHERE demo_role IS NOT NULL);
+
 UPDATE hotels h SET name = d.name, city = d.city, address = d.address, phone = NULL,
   check_in_time = '14:00', check_out_time = '12:00'
 FROM (VALUES
