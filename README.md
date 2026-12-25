@@ -12,6 +12,8 @@ Next.js 16 · React 19 · TypeScript · PostgreSQL
 
 </div>
 
+![Guest page: choose a hotel, dates and a room](docs/screenshots/guest.png)
+
 ![Board: two weeks of bookings by room](docs/screenshots/board.png)
 
 |                                             |                                              |
@@ -23,13 +25,15 @@ This is a portfolio project: the hotels and guests are invented, everything else
 
 ## Try it in two minutes
 
-With `DEMO_LOGIN=true` the home page has two buttons that need no password:
+Start as a guest: pick a hotel, dates and a room on the home page and send a request.
+Then, with `DEMO_LOGIN=true`, two buttons at the bottom of the same page let you in without a password:
 
 - **Reception:** open the board, book a free room, check the guest in, add breakfast, take the payment and check out.
-- **Administrator:** the same, plus prices, staff, reports, settings and the journal.
+- **Administrator:** confirm the request you sent to either hotel, the same daily work, plus prices, staff, reports, settings and the journal.
 
 ## What it does
 
+- **Guest page:** free rooms and the full price for the chosen dates, no registration. A request reaches reception, one tap turns it into a booking at the price the guest saw.
 - **Board:** 14 days by room, repairs and cleaning included. On a phone it becomes a list for one day.
 - **Today:** arrivals, departures, rooms to clean and debts, each with its main action in one tap.
 - **Stay:** check-in, extension, move to another room, early and late departure, no-show.
@@ -53,7 +57,7 @@ A modular monolith. Pages call modules, modules own their SQL.
 
 ```text
 src/app         routes and layouts
-src/modules     auth, bookings, billing, rooms, guests, reports, staff, settings, audit, demo
+src/modules     auth, bookings, requests, billing, rooms, guests, reports, staff, settings, audit, demo
 src/components  shared interface parts
 src/lib         database, dates, money, formatting
 db              migrations and demo data

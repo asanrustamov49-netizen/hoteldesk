@@ -1,0 +1,42 @@
+import { expect, test } from "@playwright/test";
+
+test("гость без входа отправляет заявку, администратор подтверждает её", async ({
+  page,
+  browser,
+}) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: /Толкун/ }).click();
+  await expect(page.getByRole("heading", { name: "Номера гостиницы «Толкун»" })).toBeVisible();
+  await page.getByRole("button", { name: /^Забронировать/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Ваше имя").fill("Гостева Вера");
+  await dialog.getByLabel("Телефон").fill("123");
+  await dialog.getByRole("button", { name: "Отправить заявку" }).click();
+  await expect(dialog.getByRole("alert")).toContainText("Введите номер");
+  await expect(dialog.getByLabel("Ваше имя")).toHaveValue("Гостева Вера");
+  await dialog.getByLabel("Телефон").fill("0555 040 506");
+  await dialog.getByRole("button", { name: "Отправить заявку" }).click();
+  await expect(dialog.getByRole("heading", { name: /^Заявка \d+ отправлена$/ })).toBeVisible();
+  await dialog.getByRole("button", { name: "Готово" }).click();
+  await expect(dialog).toHaveCount(0);
+
+  const desk = await (await browser.newContext()).newPage();
+  await desk.goto("/");
+  await desk.getByRole("button", { name: "Я администратор" }).click();
+  await desk.waitForURL("**/today");
+  await desk.getByRole("button", { name: "Толкун" }).click();
+  await expect(desk.getByRole("button", { name: "Толкун", pressed: true })).toBeVisible();
+  await desk.getByRole("link", { name: /Новые заявки с сайта/ }).click();
+  const request = desk.getByRole("listitem").filter({ hasText: "Гостева Вера" });
+  await request.getByRole("button", { name: "Подтвердить" }).click();
+  await desk.waitForURL("**/bookings/*");
+  await expect(desk.getByRole("heading", { name: "Гостева Вера" })).toBeVisible();
+
+  await desk.goto("/requests");
+  await expect(desk.getByRole("heading", { name: "Заявки с сайта" })).toBeVisible();
+  await expect(request).toHaveCount(0);
+  await desk.getByRole("button", { name: "Отклонить: Асанова Бегимай" }).click();
+  await desk.getByRole("dialog").getByLabel("Причина").fill("Нет мест");
+  await desk.getByRole("dialog").getByRole("button", { name: "Отклонить заявку" }).click();
+  await expect(desk.getByText("Новых заявок нет.")).toBeVisible();
+});

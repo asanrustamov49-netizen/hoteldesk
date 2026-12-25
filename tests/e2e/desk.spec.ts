@@ -113,7 +113,7 @@ test("продление, переселение и печать счёта", as
 });
 
 const pages = [
-  ["/today", "/board", "/bookings", "/bookings/new", "/guests", "/rooms"],
+  ["/today", "/requests", "/board", "/bookings", "/bookings/new", "/guests", "/rooms"],
   [
     "/services",
     "/more",
@@ -133,6 +133,9 @@ for (const [name, viewport] of [
       page,
     }) => {
       await page.setViewportSize(viewport);
+      await page.goto("/");
+      await expect(page.getByRole("button", { name: /^Забронировать/ }).first()).toBeVisible();
+      await checkPage(page);
       await page.goto("/login");
       await checkPage(page);
       await enter(page, "Я администратор");

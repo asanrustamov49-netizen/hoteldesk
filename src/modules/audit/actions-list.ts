@@ -9,6 +9,8 @@ export const auditNames = {
   "booking.extend": "Проживание продлено",
   "booking.move": "Гость переселён",
   "booking.price": "Цена ночи изменена",
+  "request.accept": "Заявка с сайта подтверждена",
+  "request.decline": "Заявка с сайта отклонена",
   "bill.service": "Услуга добавлена в счёт",
   "bill.payment": "Принята оплата",
   "bill.refund": "Возврат гостю",

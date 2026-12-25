@@ -1,10 +1,9 @@
 "use server";
 
-import { ipAddress } from "@vercel/functions";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
+import { readIp } from "@/lib/ip";
 import { hotelIdSchema, loginSchema, roleSchema } from "./schemas";
 import { dropToken, readToken, saveToken } from "./server/current-user";
 import { loginAsDemo, loginByPhone, type LoginResult } from "./server/login";
@@ -20,8 +19,6 @@ const messages = {
   wrong: "Телефон или пароль не подходят. Проверьте их и попробуйте ещё раз.",
   limited: "Слишком много попыток. Подождите 15 минут.",
 };
-
-const readIp = async () => ipAddress(await headers()) ?? null;
 
 async function finish(result: LoginResult): Promise<string> {
   if ("error" in result) return messages[result.error];

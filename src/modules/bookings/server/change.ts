@@ -1,4 +1,5 @@
 import "server-only";
+import type { PoolClient } from "pg";
 import { getToday } from "@/lib/dates";
 import { getPool, withTransaction } from "@/lib/db";
 import { writeAudit } from "@/modules/audit/server/audit";
@@ -29,57 +30,63 @@ async function findByKey(hotelId: string, key: string) {
   return rows[0];
 }
 
-export async function createBooking(
+type NewBooking = StayInput & {
+  /** Известный гость или данные нового. */
+  guest: { id: string } | GuestInput;
+  comment: string | null;
+  key: string;
+  /** Гость уже у стойки: бронь и заселение одним действием. */
+  checkIn?: boolean;
+  /** Цена ночи, обещанная в заявке. Без неё берётся цена категории. */
+  price?: string;
+};
+
+/** Внутри чужой транзакции: так бронь создаётся вместе с ответом на заявку. */
+export async function bookWith(
+  client: PoolClient,
   actor: Actor,
-  input: StayInput & {
-    /** Известный гость или данные нового. */
-    guest: { id: string } | GuestInput;
-    comment: string | null;
-    key: string;
-    /** Гость уже у стойки: бронь и заселение одним действием. */
-    checkIn?: boolean;
-  },
-): Promise<Result> {
+  input: NewBooking,
+): Promise<{ id: string }> {
   const { hotelId, userId } = actor;
+  if (input.from < getToday()) throw new Refusal("past");
+  const room = await lockRoom(client, hotelId, input.roomId);
+  if (!room) throw new Refusal("missing");
+  if (input.people > room.capacity) throw new Refusal("capacity");
+
+  const guestId =
+    "id" in input.guest ? input.guest.id : await addGuest(client, hotelId, input.guest);
+  // Гость другой гостиницы не подойдёт: строка просто не вставится.
+  const { rows } = await client.query<{ id: string }>(
+    `INSERT INTO bookings
+       (hotel_id, guest_id, guests_count, comment, created_by, idempotency_key)
+     SELECT $1, g.id, $3, $4, $5, $6
+     FROM guests g WHERE g.hotel_id = $1 AND g.id = $2
+     ON CONFLICT (hotel_id, idempotency_key) DO NOTHING RETURNING id`,
+    [hotelId, guestId, input.people, input.comment, userId, input.key],
+  );
+  if (!rows[0]) throw new Repeated();
+
+  await client.query(
+    `INSERT INTO room_periods (hotel_id, room_id, period, kind, booking_id, price)
+     VALUES ($1, $2, daterange($3, $4), 'stay', $5, $6)`,
+    [hotelId, input.roomId, input.from, input.to, rows[0].id, input.price ?? room.price],
+  );
+  await writeAudit(client, actor, "booking.create", {
+    entityId: rows[0].id,
+    changes: { from: input.from, to: input.to },
+  });
+  if (input.checkIn) await checkInWith(client, actor, rows[0].id);
+  return { id: rows[0].id };
+}
+
+export async function createBooking(actor: Actor, input: NewBooking): Promise<Result> {
   try {
     return await orRefusal(() =>
-      withTransaction(async (client) => {
-        if (input.from < getToday()) throw new Refusal("past");
-        const room = await lockRoom(client, hotelId, input.roomId);
-        if (!room) throw new Refusal("missing");
-        if (input.people > room.capacity) throw new Refusal("capacity");
-
-        const guestId =
-          "id" in input.guest
-            ? input.guest.id
-            : await addGuest(client, hotelId, input.guest);
-        // Гость другой гостиницы не подойдёт: строка просто не вставится.
-        const { rows } = await client.query<{ id: string }>(
-          `INSERT INTO bookings
-             (hotel_id, guest_id, guests_count, comment, created_by, idempotency_key)
-           SELECT $1, g.id, $3, $4, $5, $6
-           FROM guests g WHERE g.hotel_id = $1 AND g.id = $2
-           ON CONFLICT (hotel_id, idempotency_key) DO NOTHING RETURNING id`,
-          [hotelId, guestId, input.people, input.comment, userId, input.key],
-        );
-        if (!rows[0]) throw new Repeated();
-
-        await client.query(
-          `INSERT INTO room_periods (hotel_id, room_id, period, kind, booking_id, price)
-           VALUES ($1, $2, daterange($3, $4), 'stay', $5, $6)`,
-          [hotelId, input.roomId, input.from, input.to, rows[0].id, room.price],
-        );
-        await writeAudit(client, actor, "booking.create", {
-          entityId: rows[0].id,
-          changes: { from: input.from, to: input.to },
-        });
-        if (input.checkIn) await checkInWith(client, actor, rows[0].id);
-        return { id: rows[0].id };
-      }),
+      withTransaction((client) => bookWith(client, actor, input)),
     );
   } catch (error) {
     if (!(error instanceof Repeated)) throw error;
-    return (await findByKey(hotelId, input.key)) ?? { error: "missing" };
+    return (await findByKey(actor.hotelId, input.key)) ?? { error: "missing" };
   }
 }
 

@@ -10,12 +10,19 @@ import { requireUser } from "../server/current-user";
 import { SideNav, TabBar } from "./desk-nav";
 
 /** Слева на компьютере, полосой сверху и меню снизу на телефоне. */
-export async function DeskSidebar({ search }: { search: ReactNode }) {
+export async function DeskSidebar({
+  search,
+  countRequests,
+}: {
+  search: ReactNode;
+  countRequests: (hotelId: string) => Promise<number>;
+}) {
   const user = await requireUser();
+  const requests = await countRequests(user.hotel.id);
 
   return (
     <>
-      <header className="flex items-center gap-x-3 gap-y-3 border-b border-border bg-surface px-4 py-2 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:overflow-y-auto lg:border-r lg:border-b-0 lg:p-4 print:hidden">
+      <header className="flex items-center gap-x-3 gap-y-2 border-b border-border bg-surface px-4 py-2 lg:sticky lg:top-0 lg:h-dvh lg:flex-col lg:items-stretch lg:overflow-y-auto lg:border-r lg:border-b-0 lg:px-4 lg:py-3 print:hidden">
         <Link href="/today" aria-label="HotelDesk, сегодня" className="lg:px-2">
           <Logo compact />
         </Link>
@@ -51,11 +58,11 @@ export async function DeskSidebar({ search }: { search: ReactNode }) {
           </ModalButton>
         </div>
         <div className="max-lg:hidden">
-          <SideNav role={user.role} />
+          <SideNav role={user.role} requests={requests} />
         </div>
         <form
           action={logout}
-          className="mt-auto flex items-center gap-2 border-t border-border pt-3 max-lg:hidden"
+          className="mt-auto flex items-center gap-2 border-t border-border pt-2 max-lg:hidden"
         >
           <p className="min-w-0 flex-1 px-2 text-sm leading-tight">
             <span className="block truncate font-semibold">{user.name}</span>
@@ -67,7 +74,7 @@ export async function DeskSidebar({ search }: { search: ReactNode }) {
           </button>
         </form>
       </header>
-      <TabBar />
+      <TabBar requests={requests} />
     </>
   );
 }

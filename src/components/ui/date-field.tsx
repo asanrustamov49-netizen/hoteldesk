@@ -125,10 +125,10 @@ export function DateField({
         aria-labelledby={`${id} ${id}-button`}
         aria-describedby={error ? `${id}-error` : undefined}
         onClick={open}
-        className={`field flex w-full items-center justify-between gap-2 text-left whitespace-nowrap ${error ? "border-danger" : ""}`}
+        className={`field flex max-sm:px-3 w-full items-center justify-between gap-2 text-left whitespace-nowrap ${error ? "border-danger" : ""}`}
       >
         {value ? shortName(value) : (empty ?? "Выберите дату")}
-        <Icon name="calendar" className="size-5 text-cherry" />
+        <Icon name="calendar" className="size-5 text-cherry max-sm:hidden" />
       </button>
       {name && <input type="hidden" name={name} value={value} />}
       {error && (

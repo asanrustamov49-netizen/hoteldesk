@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/icon";
 import { PageHead } from "@/components/ui/page-head";
 import { logout } from "@/modules/auth/actions";
 import { roleNames } from "@/modules/auth/roles";
-import { sectionsFor } from "@/modules/auth/sections";
+import { sectionsFor, tabLinks } from "@/modules/auth/sections";
 import { requireUser } from "@/modules/auth/server/current-user";
 
 export const metadata: Metadata = { title: "Ещё" };
@@ -18,7 +18,10 @@ export default async function MorePage() {
     <div className="flex flex-col gap-6">
       <PageHead title="Ещё" hint={`${name}, ${roleNames[role].toLowerCase()}`} />
       {sectionsFor(role)
-        .slice(1)
+        .map((group) => ({
+          ...group,
+          links: group.links.filter((link) => !tabLinks.includes(link)),
+        }))
         .map((group) => (
           <section key={group.name} className="flex flex-col gap-2">
             <h2 className="text-lg font-semibold">{group.name}</h2>

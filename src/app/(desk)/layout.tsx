@@ -4,6 +4,7 @@ import { LiveSearch } from "@/components/shared/live-search";
 import { DeskSidebar } from "@/modules/auth/components/desk-sidebar";
 import { findBookings } from "@/modules/bookings/actions";
 import { BookingWindow } from "@/modules/bookings/components/booking-window";
+import { countRequests } from "@/modules/requests/server/requests";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -16,6 +17,7 @@ export default function DeskLayout({ children }: LayoutProps<"/">) {
         }
       >
         <DeskSidebar
+          countRequests={countRequests}
           search={
             <LiveSearch label="Имя, телефон или номер брони" search={findBookings} />
           }

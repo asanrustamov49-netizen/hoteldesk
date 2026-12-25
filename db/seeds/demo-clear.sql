@@ -1,6 +1,7 @@
 -- Стирает работу посетителей. Только в демо-гостиницах, остальные не трогает.
 SELECT 1 FROM hotels WHERE slug IN ('archa', 'tolkun') ORDER BY id FOR UPDATE;
 
+DELETE FROM booking_requests WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));
 DELETE FROM payments WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));
 DELETE FROM booking_services WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));
 DELETE FROM room_periods WHERE hotel_id IN (SELECT id FROM hotels WHERE slug IN ('archa', 'tolkun'));

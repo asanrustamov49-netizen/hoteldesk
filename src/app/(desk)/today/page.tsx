@@ -11,6 +11,7 @@ import { BookingList } from "@/modules/bookings/components/booking-list";
 import { listDayMoves, listDebtors } from "@/modules/bookings/server/bookings";
 import { CleanButton } from "@/modules/rooms/components/clean-button";
 import { KeyRack } from "@/modules/rooms/components/key-rack";
+import { countRequests } from "@/modules/requests/server/requests";
 import { listRooms } from "@/modules/rooms/server/rooms";
 
 export const metadata: Metadata = { title: "Сегодня" };
@@ -18,10 +19,11 @@ export const metadata: Metadata = { title: "Сегодня" };
 export default async function TodayPage() {
   const { hotel } = await requireUser();
   const today = getToday();
-  const [rooms, { arrivals, departures }, debtors] = await Promise.all([
+  const [rooms, { arrivals, departures }, debtors, requests] = await Promise.all([
     listRooms(hotel.id),
     listDayMoves(hotel.id, today),
     listDebtors(hotel.id),
+    countRequests(hotel.id),
   ]);
   // Пока гость не ушёл, убирать рано.
   const dirty = rooms.filter((room) => room.state === "dirty");
@@ -37,6 +39,17 @@ export default async function TodayPage() {
           Новая бронь
         </Link>
       </PageHead>
+      {requests > 0 && (
+        <Link
+          href="/requests"
+          className="flex min-h-14 items-center gap-3 rounded-panel bg-brass px-5 py-3 text-lg font-semibold text-foreground hover:underline"
+        >
+          <Icon name="requests" className="size-6" />
+          <span className="flex-1">Новые заявки с сайта: {requests}</span>
+          Ответить
+          <Icon name="next" />
+        </Link>
+      )}
       <KeyRack rooms={rooms} />
       <div className="grid items-start gap-6 xl:grid-cols-2">
         <section className="flex flex-col gap-3">

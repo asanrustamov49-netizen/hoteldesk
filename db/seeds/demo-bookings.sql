@@ -145,3 +145,20 @@ SELECT h.id, r.id,
             (now() AT TIME ZONE 'Asia/Bishkek')::date + 2), 'repair', 'Чиним душ'
 FROM hotels h JOIN rooms r ON r.hotel_id = h.id AND r.name = '15'
 WHERE h.slug = 'archa' AND EXISTS (SELECT 1 FROM demo);
+
+-- Заявки с сайта, на которые ещё не ответили.
+INSERT INTO booking_requests (hotel_id, type_id, arrival, departure, guests_count, price,
+  name, phone, comment, idempotency_key, created_at)
+SELECT h.id, t.id, (now() AT TIME ZONE 'Asia/Bishkek')::date + q.starts,
+  (now() AT TIME ZONE 'Asia/Bishkek')::date + q.ends, q.people, t.price,
+  q.name, q.phone, q.comment, gen_random_uuid(), now() - q.ago
+FROM (VALUES
+  ('archa', 'Комфорт', 2, 5, 2, 'Каримова Айжан', '+996000000101',
+    'Приедем поздно вечером, около 23:00', interval '40 minutes'),
+  ('archa', 'Семейный', 10, 13, 4, 'Данилов Пётр', '+996000000102', NULL, interval '3 hours'),
+  ('tolkun', 'С видом на озеро', 3, 6, 2, 'Асанова Бегимай', '+996000000103',
+    'Можно номер повыше?', interval '1 hour')
+) q (slug, type, starts, ends, people, name, phone, comment, ago)
+JOIN hotels h ON h.slug = q.slug
+JOIN room_types t ON t.hotel_id = h.id AND t.name = q.type
+WHERE NOT EXISTS (SELECT 1 FROM booking_requests r WHERE r.hotel_id = h.id);
