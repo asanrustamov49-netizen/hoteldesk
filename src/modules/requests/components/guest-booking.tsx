@@ -46,7 +46,9 @@ export async function GuestBooking({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
-  const [params, hotels] = await Promise.all([searchParams, listHotels()]);
+  // Сначала адрес: до запроса посетителя, при сборке, базы ещё нет.
+  const params = await searchParams;
+  const hotels = await listHotels();
   const hotel = hotels.find(({ slug }) => slug === params.hotel) ?? hotels[0];
   if (!hotel) return <p className="panel">Гостиницы пока не добавлены.</p>;
 
